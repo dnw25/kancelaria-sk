@@ -63,14 +63,13 @@ describe.skipIf(!url)("database and RLS", () => {
   it.each(["bookings", "settings", "audit_log", "admins", "availability_rules", "availability_exceptions"])(
     "anon cannot read %s",
     async (table) => {
-      const { rows } = await as("anon", {}, () => db.query(`select * from ${table}`));
-      expect(rows).toEqual([]);
+      await expect(as("anon", {}, () => db.query(`select * from ${table}`))).rejects.toThrow(/permission denied/);
     },
   );
 
   it("anon cannot insert a booking directly", async () => {
     await expect(as("anon", {}, () => booking("2027-01-12T09:00:00Z", "2027-01-12T10:00:00Z", "x"))).rejects.toThrow(
-      /row-level security/,
+      /permission denied/,
     );
   });
 
