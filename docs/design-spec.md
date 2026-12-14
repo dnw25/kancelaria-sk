@@ -49,7 +49,6 @@ Stack: Next.js (App Router) and Supabase, deployed on Vercel.
 - a short bio (education, aplikacja, languages)
 - the sum insured under his OC (professional liability) policy, if he wants to show it
 - a domain e-mail address
-- the price of a consultation, for each type
 
 ---
 
@@ -266,7 +265,7 @@ Copy note: "Szczególnie zajmuje się…" ("focuses in particular on…") is fac
 ### 6.4 Honorarium (`/honorarium`)
 
 - The content from section 1, set as three numbered paragraphs.
-- **Every consultation is paid** (confirmed by DNW). Show the price of each type, e.g. "Konsultacja w kancelarii (do 60 min): X zł brutto". Since 2023 prices are allowed, but the page must say whether VAT and expenses are included. The prices come from Admin → Ustawienia, so the page and the booking flow always match.
+- **Every consultation is paid** (confirmed by DNW). No fixed price is shown: the cost of a consultation depends on the case and is agreed individually, as on the current site. The page says "Konsultacje są płatne. Koszt ustalany jest indywidualnie, w zależności od sprawy." ("Consultations are paid. The cost is agreed individually, depending on the case.")
 - A callout: "Opłaty sądowe i skarbowe nie są wliczone w honorarium" ("Court and treasury fees are not included in the fee").
 
 ### 6.5 Aktualności (`/aktualnosci`) and a single post
@@ -309,7 +308,7 @@ A single page with four steps. The progress indicator reads "Krok 2 z 4" ("Step 
    - W kancelarii, Łowicz (in the office) · 60 min
    - Telefonicznie (by phone) · 30 min
 
-   There are no video consultations (confirmed by DNW). Each card shows the price, and a line under the cards reads "Konsultacje są płatne" ("Consultations are paid").
+   There are no video consultations (confirmed by DNW). A line under the cards reads "Konsultacje są płatne, koszt ustalany indywidualnie" ("Consultations are paid; the cost is agreed individually"). No prices are shown.
 
    Optionally, the area of law, picked from the 5 areas plus "Inna / nie wiem" ("Other / I don't know"). It helps with preparation and the conflict check.
 2. **Termin** (date and time):
@@ -406,7 +405,7 @@ This is the core of what DNW asked for. It has two layers:
 ### 8.7 Ustawienia (settings)
 
 - Office details: address, phone, e-mail and hours. These feed the footer, the Kontakt page and the structured data, so they are edited in one place.
-- Consultation types: name, length, price and whether it is active.
+- Consultation types: name, length and whether it is active.
 - E-mail templates: a preview of each, with the wording editable.
 - Account: change password, manage 2FA.
 - RODO: export or delete the data of a given client (see 11.3).
@@ -540,7 +539,7 @@ Rules for the build:
 
 | Table | Key fields |
 |---|---|
-| `consultation_types` | id, name, duration_min, buffer_min, mode (office or phone), price_pln, active |
+| `consultation_types` | id, name, duration_min, buffer_min, mode (office or phone), active |
 | `availability_rules` | id, weekday (0–6), start_time, end_time (the weekly schedule) |
 | `availability_exceptions` | id, date, start_time?, end_time?, kind (`block` or `extra`), note |
 | `bookings` | id, type_id, starts_at, ends_at, status (`pending`, `confirmed`, `declined`, `cancelled`, `expired`, `done` or `no_show`), name, phone, email, opposing_party?, note?, internal_note?, manage_token_hash, created_at |
@@ -558,14 +557,13 @@ Decided by DNW on 14.12.2026:
 
 - Notatki are public legal notes, filed under the matching section of the news page.
 - There are no video consultations, only in the office or by phone.
-- Every consultation is paid.
+- Every consultation is paid. The cost is agreed individually for each case, and no prices are shown.
 - There is no portrait. The design is typographic only.
 - Booking: the client chooses one of the free slots, the adwokat gets an e-mail, and he approves or declines it (section 7).
 
 Still open:
 
-1. The price of each consultation type, and whether VAT is included.
-2. Is there a photo of the office?
-3. Does he want a domain e-mail address instead of Gmail?
-4. Domain: keep `kancelaria.lowicz.pl`?
-5. Ask him to check the Google Business profile for the "notariusz" category.
+1. Is there a photo of the office?
+2. Does he want a domain e-mail address instead of Gmail?
+3. Domain: keep `kancelaria.lowicz.pl`?
+4. Ask him to check the Google Business profile for the "notariusz" category.
