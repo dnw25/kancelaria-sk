@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { Button, UpperLink } from "@/components/ui";
 import { canCancelOnline, hashToken } from "@/lib/booking";
@@ -26,11 +27,12 @@ async function cancel(form: FormData) {
   const b = await db().bookingByTokenHash(hashToken(token));
   if (!b || !canCancelOnline(b)) return;
   await db().setBookingStatus(b.id, "cancelled");
-  revalidatePath(`/wizyta/${token}`);
+  refresh();
 }
 
 async function Visit({ params }: { params: PageProps<"/wizyta/[token]">["params"] }) {
   const { token } = await params;
+  await connection();
   const b = await db().bookingByTokenHash(hashToken(token));
   if (!b) {
     return (

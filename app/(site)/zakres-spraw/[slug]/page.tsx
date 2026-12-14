@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { PageHead } from "@/components/Hero";
+import { LatestPosts } from "@/components/LatestPosts";
 import { ButtonLink } from "@/components/ui";
 import { areas, getArea } from "@/content/areas";
 import { telHref } from "@/lib/format";
@@ -57,6 +59,9 @@ export default async function AreaPage({ params }: PageProps<"/zakres-spraw/[slu
           </nav>
         </aside>
       </div>
+      <Suspense>
+        <LatestPosts area={area.slug} label={`Notatki: ${area.short.toLowerCase()}`} limit={4} />
+      </Suspense>
     </>
   );
 }

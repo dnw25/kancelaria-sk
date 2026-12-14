@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 // Admin login. Production: Supabase Auth with required TOTP (aal2) and the admins table.
@@ -34,6 +35,7 @@ export function safeEqual(a: string, b: string): boolean {
 }
 
 export async function currentAdmin(): Promise<Admin | null> {
+  await connection(); // per-request: reads cookies and the clock
   if (usesSupabaseAuth()) {
     const sb = await createClient();
     const { data } = await sb.auth.getUser();

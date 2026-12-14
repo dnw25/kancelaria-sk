@@ -7,7 +7,7 @@ test("start page renders in Polish", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Kancelaria Adwokacka");
 });
 
-const pages = ["/", "/zakres-spraw", "/zakres-spraw/prawo-karne", "/o-kancelarii", "/honorarium", "/kontakt", "/informacje-prawne", "/polityka-prywatnosci"];
+const pages = ["/", "/zakres-spraw", "/zakres-spraw/prawo-karne", "/o-kancelarii", "/honorarium", "/kontakt", "/informacje-prawne", "/polityka-prywatnosci", "/aktualnosci"];
 
 for (const path of pages) {
   test(`${path} has one h1 and no axe violations`, async ({ page }) => {

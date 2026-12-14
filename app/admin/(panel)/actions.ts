@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh as rerender } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { sendConfirmedEmail, sendDeclinedEmail, slotsFor } from "@/lib/booking";
@@ -19,7 +19,7 @@ async function load(id: string) {
 }
 
 function refresh() {
-  revalidatePath("/admin", "layout");
+  rerender();
 }
 
 export async function confirmBooking(form: FormData) {
@@ -212,7 +212,7 @@ export async function savePostAction(_: PostState, form: FormData): Promise<Post
     published_at,
   });
   if (result === "slug-taken") return { error: "Wpis o takim adresie już istnieje. Zmień adres (slug)." };
-  revalidatePath("/", "layout");
+  refresh();
   if (!id) redirect(`/admin/wpisy/${result.id}`);
   return { saved: status === "published" ? "Opublikowano." : status === "scheduled" ? "Zaplanowano." : "Zapisano szkic." };
 }
@@ -220,6 +220,6 @@ export async function savePostAction(_: PostState, form: FormData): Promise<Post
 export async function deletePostAction(form: FormData) {
   await requireAdmin();
   await db().deletePost(String(form.get("id")));
-  revalidatePath("/", "layout");
+  refresh();
   redirect("/admin/wpisy");
 }

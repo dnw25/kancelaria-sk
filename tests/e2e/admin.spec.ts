@@ -87,3 +87,47 @@ test("blocking a day removes it from the public calendar", async ({ page, browse
   await client.reload();
   await expect(client.locator(`[data-date="${firstFree}"]`)).toHaveAttribute("aria-disabled", "true");
 });
+
+async function newPost(page: Page, title: string, intent: "Opublikuj" | "Zapisz szkic" | "Zaplanuj", opts: { note?: boolean; scheduleAt?: string } = {}) {
+  await page.goto("/admin/wpisy/nowy");
+  await page.getByLabel("Tytuł").fill(title);
+  if (opts.note) {
+    await page.getByLabel("Rodzaj").selectOption("notatka");
+    await page.getByLabel("Dziedzina").selectOption("prawo-rodzinne");
+  }
+  await page.getByLabel("Zajawka (do 200 znaków, w listach i w opisie dla wyszukiwarek)").fill(`Zajawka: ${title}`);
+  const body = page.getByRole("textbox", { name: "Treść wpisu" });
+  await body.click();
+  await page.keyboard.type("Pierwszy akapit wpisu.");
+  if (opts.scheduleAt) await page.getByLabel("Data publikacji").fill(opts.scheduleAt);
+  await page.getByRole("button", { name: intent }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Edycja wpisu" })).toBeVisible();
+}
+
+test("published, draft and scheduled posts show or hide correctly", async ({ page }) => {
+  await login(page);
+  await newPost(page, "Jak przygotować się do sprawy rozwodowej", "Opublikuj", { note: true });
+  await newPost(page, "Szkic niewidoczny", "Zapisz szkic");
+  await newPost(page, "Zaplanowany na później", "Zaplanuj", { scheduleAt: "2030-01-01T10:00" });
+
+  await page.goto("/aktualnosci");
+  await expect(page.getByRole("link", { name: "Jak przygotować się do sprawy rozwodowej" })).toBeVisible();
+  await expect(page.getByText("Szkic niewidoczny")).toHaveCount(0);
+  await expect(page.getByText("Zaplanowany na później")).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Notatki", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Jak przygotować się do sprawy rozwodowej" })).toBeVisible();
+
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Jak przygotować się do sprawy rozwodowej" })).toBeVisible();
+  await page.goto("/zakres-spraw/prawo-rodzinne");
+  await expect(page.getByRole("heading", { name: "Jak przygotować się do sprawy rozwodowej" })).toBeVisible();
+
+  await page.goto("/aktualnosci/jak-przygotowac-sie-do-sprawy-rozwodowej");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Jak przygotować się do sprawy rozwodowej");
+  await expect(page.getByText("Pierwszy akapit wpisu.")).toBeVisible();
+  await expect(page.getByText("nie stanowi porady prawnej")).toBeVisible();
+
+  await page.goto("/aktualnosci/szkic-niewidoczny");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nie znaleziono strony");
+});
