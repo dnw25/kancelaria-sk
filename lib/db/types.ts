@@ -16,8 +16,8 @@ export type NewBooking = {
   note: string | null;
   manage_token_hash: string;
 };
-export type Booking = NewBooking & { id: string; status: BookingStatus; internal_note: string | null; created_at: string };
-export type BookingPatch = Partial<Pick<Booking, "status" | "internal_note" | "starts_at" | "ends_at">>;
+export type Booking = NewBooking & { id: string; status: BookingStatus; internal_note: string | null; created_at: string; reminded_at: string | null };
+export type BookingPatch = Partial<Pick<Booking, "status" | "internal_note" | "starts_at" | "ends_at" | "reminded_at">>;
 
 export type StoredException = Exception & { id: number; note: string | null };
 export type Availability = { rules: Rule[]; exceptions: Exception[]; busy: Busy[]; settings: Settings };
@@ -53,7 +53,8 @@ export interface Store {
   bookingById(id: string): Promise<Booking | null>;
   updateBooking(id: string, patch: BookingPatch): Promise<"ok" | "taken">;
   deleteBooking(id: string): Promise<void>;
-  audit(actor: string, action: string, entity: string, entityId: string): Promise<void>;
+  /** actor null = a scheduled job. */
+  audit(actor: string | null, action: string, entity: string, entityId: string): Promise<void>;
   rules(): Promise<Rule[]>;
   setRules(rules: Rule[]): Promise<void>;
   exceptions(fromDate: string, toDate: string): Promise<StoredException[]>;

@@ -40,7 +40,7 @@ export function memoryStore(): Store {
     async insertBooking(nb) {
       const s = Date.parse(nb.starts_at), e = Date.parse(nb.ends_at);
       if (mem.bookings.some((b) => active(b) && overlaps(s, e, b))) return "taken";
-      const b: Booking = { ...nb, id: crypto.randomUUID(), status: "pending", internal_note: null, created_at: new Date().toISOString() };
+      const b: Booking = { ...nb, id: crypto.randomUUID(), status: "pending", internal_note: null, created_at: new Date().toISOString(), reminded_at: null };
       mem.bookings.push(b);
       return { id: b.id };
     },

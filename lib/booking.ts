@@ -25,7 +25,7 @@ export async function slotsFor(type: ConsultationType, now = new Date(), minNoti
   });
 }
 
-const signature = `${site.name}\n${site.street}, ${site.city} · tel. ${site.phone}`;
+export const signature = `${site.name}\n${site.street}, ${site.city} · tel. ${site.phone}`;
 
 // E-mails carry only the date, time, type and place: never the note or the opposing party (tajemnica adwokacka).
 export async function sendRequestEmails(b: Pick<Booking, "starts_at" | "email" | "name">, type: ConsultationType, token: string) {
@@ -81,7 +81,7 @@ export function bookingIcs(b: Pick<Booking, "id" | "starts_at" | "ends_at">, typ
   ].join("\r\n");
 }
 
-const place = (type: ConsultationType) =>
+export const place = (type: ConsultationType) =>
   type.mode === "office" ? `Miejsce: ${site.street}, ${site.city}` : "Adwokat zadzwoni na podany numer o ustalonej godzinie.";
 
 export async function sendConfirmedEmail(b: Booking, type: ConsultationType, rescheduled = false) {

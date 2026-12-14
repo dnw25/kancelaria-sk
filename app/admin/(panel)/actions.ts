@@ -66,7 +66,7 @@ export async function rescheduleBooking(_: string | undefined, form: FormData): 
   const start = new Date(String(form.get("starts_at")));
   const slot = (await slotsFor(type, new Date(), 0)).find((s) => s.start.getTime() === start.getTime());
   if (!slot) return "Ten termin nie jest już wolny.";
-  const patch = { starts_at: slot.start.toISOString(), ends_at: slot.end.toISOString(), status: "confirmed" as const };
+  const patch = { starts_at: slot.start.toISOString(), ends_at: slot.end.toISOString(), status: "confirmed" as const, reminded_at: null };
   if ((await db().updateBooking(b.id, patch)) === "taken") return "Ten termin nie jest już wolny.";
   await db().audit(admin.id, "reschedule", "booking", b.id);
   await sendConfirmedEmail({ ...b, ...patch }, type, true);
