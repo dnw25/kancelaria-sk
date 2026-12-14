@@ -16,10 +16,29 @@ export type NewBooking = {
   note: string | null;
   manage_token_hash: string;
 };
-
 export type Booking = NewBooking & { id: string; status: BookingStatus; internal_note: string | null; created_at: string };
+export type BookingPatch = Partial<Pick<Booking, "status" | "internal_note" | "starts_at" | "ends_at">>;
 
+export type StoredException = Exception & { id: number; note: string | null };
 export type Availability = { rules: Rule[]; exceptions: Exception[]; busy: Busy[]; settings: Settings };
+
+export type PostType = "aktualnosc" | "notatka";
+export type PostStatus = "draft" | "scheduled" | "published";
+export type Post = {
+  id: string;
+  type: PostType;
+  area: string | null;
+  title: string;
+  slug: string;
+  excerpt: string;
+  body_json: object;
+  legal_state_date: string | null;
+  status: PostStatus;
+  published_at: string | null;
+  updated_at: string;
+};
+export type PostInput = Omit<Post, "id" | "updated_at"> & { id?: string };
+export type PostQuery = { type?: PostType; area?: string; limit?: number; offset?: number };
 
 export interface Store {
   consultationTypes(): Promise<ConsultationType[]>;
@@ -28,4 +47,26 @@ export interface Store {
   insertBooking(b: NewBooking): Promise<{ id: string } | "taken">;
   bookingByTokenHash(hash: string): Promise<Booking | null>;
   setBookingStatus(id: string, status: BookingStatus): Promise<void>;
+
+  // Admin
+  listBookings(q: { statuses?: BookingStatus[]; from?: Date; to?: Date }): Promise<Booking[]>;
+  bookingById(id: string): Promise<Booking | null>;
+  updateBooking(id: string, patch: BookingPatch): Promise<"ok" | "taken">;
+  deleteBooking(id: string): Promise<void>;
+  audit(actor: string, action: string, entity: string, entityId: string): Promise<void>;
+  rules(): Promise<Rule[]>;
+  setRules(rules: Rule[]): Promise<void>;
+  exceptions(fromDate: string, toDate: string): Promise<StoredException[]>;
+  addException(x: Omit<StoredException, "id">): Promise<void>;
+  deleteException(id: number): Promise<void>;
+  settings(): Promise<Settings>;
+  updateSettings(s: Settings): Promise<void>;
+
+  // Posts
+  publishedPosts(q: PostQuery): Promise<{ posts: Post[]; total: number }>;
+  allPosts(): Promise<Post[]>;
+  postById(id: string): Promise<Post | null>;
+  publishedPostBySlug(slug: string): Promise<Post | null>;
+  savePost(p: PostInput): Promise<{ id: string } | "slug-taken">;
+  deletePost(id: string): Promise<void>;
 }

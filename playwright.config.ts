@@ -13,6 +13,14 @@ export default defineConfig({
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     // No Supabase or e-mail provider in tests: in-memory store, e-mails written to a folder.
-    env: { USE_MEMORY_DB: "1", EMAIL_OUTBOX_DIR: "test-results/outbox" },
+    // Test-only admin account for the local login (not used with Supabase).
+    env: {
+      USE_MEMORY_DB: "1",
+      EMAIL_OUTBOX_DIR: "test-results/outbox",
+      ADMIN_EMAIL: "adwokat@example.com",
+      ADMIN_PASSWORD: "test-haslo-123",
+      ADMIN_TOTP_SECRET: "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      ADMIN_SESSION_SECRET: "test-session-secret",
+    },
   },
 });

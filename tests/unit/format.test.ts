@@ -30,3 +30,16 @@ describe("format", () => {
     expect(sierotki("kawa latte")).toBe("kawa latte");
   });
 });
+
+import { ethicsHints, slugify } from "@/lib/editor";
+
+describe("editor helpers", () => {
+  it("makes Polish slugs", () => {
+    expect(slugify("Jak przygotować się do sprawy rozwodowej?")).toBe("jak-przygotowac-sie-do-sprawy-rozwodowej");
+    expect(slugify("Zażółć gęślą jaźń")).toBe("zazolc-gesla-jazn");
+  });
+  it("flags risky words", () => {
+    expect(ethicsHints("Gwarantujemy 100% skuteczności")).toEqual(["gwarant", "100%", "skuteczn"]);
+    expect(ethicsHints("Alimenty na dziecko")).toEqual([]);
+  });
+});
