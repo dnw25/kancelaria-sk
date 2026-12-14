@@ -1,0 +1,51 @@
+import type { Metadata } from "next";
+import { PageHead } from "@/components/Hero";
+import { Prose } from "@/components/Prose";
+import { site } from "@/lib/site";
+
+export const metadata: Metadata = { title: "Polityka prywatności" };
+
+// Draft based on docs/design-spec.md §11. The adwokat, as the data controller, must approve it before launch.
+export default function PolitykaPrywatnosci() {
+  return (
+    <>
+      <PageHead title="Polityka prywatności" crumbs={[{ href: "/", label: "Start" }]} />
+      <main id="tresc">
+        <Prose>
+          <h2>Administrator danych</h2>
+          <p>
+            Administratorem danych osobowych jest Kamil Skórski, prowadzący {site.name}, {site.street}, {site.city},
+            tel. {site.phone}, e-mail {site.email}.
+          </p>
+          <h2>Jakie dane zbieramy i w jakim celu</h2>
+          <p>
+            Przy zgłoszeniu konsultacji zbieramy imię i nazwisko, numer telefonu, adres e-mail, rodzaj i termin konsultacji,
+            a opcjonalnie nazwę strony przeciwnej i krótką wiadomość. Dane służą do umówienia konsultacji (art. 6 ust. 1
+            lit. b RODO), sprawdzenia, czy nie zachodzi konflikt interesów, oraz ewentualnej obrony przed roszczeniami
+            (art. 6 ust. 1 lit. f RODO).
+          </p>
+          <h2>Odbiorcy danych</h2>
+          <p>
+            Dane przetwarzają w naszym imieniu dostawcy usług technicznych: hosting strony (Vercel), baza danych (Supabase)
+            oraz dostawca poczty e-mail. Dane są przechowywane na serwerach w Unii Europejskiej.
+          </p>
+          <h2>Jak długo przechowujemy dane</h2>
+          <ul>
+            <li>zgłoszenia odrzucone lub niepotwierdzone: 30 dni,</li>
+            <li>konsultacje, po których nie doszło do współpracy: 12 miesięcy.</li>
+          </ul>
+          <h2>Twoje prawa</h2>
+          <p>
+            Masz prawo dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przeniesienia
+            oraz wniesienia sprzeciwu. Masz też prawo złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych.
+          </p>
+          <h2>Pliki cookies</h2>
+          <p>
+            Strona publiczna nie używa plików cookies wymagających zgody. Nie korzystamy z narzędzi reklamowych ani z
+            Google Analytics. Pliki cookies niezbędne do logowania są używane wyłącznie w panelu kancelarii.
+          </p>
+        </Prose>
+      </main>
+    </>
+  );
+}

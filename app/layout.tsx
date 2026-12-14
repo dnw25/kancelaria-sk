@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_SC, Playfair_Display, Source_Sans_3 } from "next/font/google";
+import { site } from "@/lib/site";
 import "./globals.css";
 
 const cormorant = Cormorant_SC({ weight: "500", subsets: ["latin", "latin-ext"], variable: "--font-cormorant" });
@@ -12,7 +13,8 @@ const playfair = Playfair_Display({
 const sourceSans = Source_Sans_3({ weight: ["400", "600"], subsets: ["latin", "latin-ext"], variable: "--font-source-sans" });
 
 export const metadata: Metadata = {
-  title: "Adwokat Łowicz – Kamil Skórski | Kancelaria Adwokacka",
+  metadataBase: new URL(site.url),
+  title: { default: "Adwokat Łowicz – Kamil Skórski | Kancelaria Adwokacka", template: "%s · Adwokat Kamil Skórski, Łowicz" },
   description: "Kancelaria adwokacka w Łowiczu, ul. Zduńska 31 A. Prawo karne, rodzinne, cywilne i administracyjne.",
 };
 
