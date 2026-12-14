@@ -45,11 +45,11 @@ Stack: Next.js (App Router) and Supabase, deployed on Vercel.
 **Keep:** the Latin maxim *Ignorantia legis neminem excusat*. It works well as a typographic epigraph.
 
 **Ask DNW to supply:**
-- a professional portrait and, optionally, a photo of the office building
+- optionally, a photo of the office building (there is no portrait, so the design does not depend on one)
 - a short bio (education, aplikacja, languages)
 - the sum insured under his OC (professional liability) policy, if he wants to show it
 - a domain e-mail address
-- whether he offers online consultations
+- the price of a consultation, for each type
 
 ---
 
@@ -95,7 +95,7 @@ Stack: Next.js (App Router) and Supabase, deployed on Vercel.
 
 **Main navigation (desktop):** Zakres spraw · O kancelarii · Honorarium · Aktualności · Kontakt, plus a button **Umów konsultację**.
 
-**Assumption about "notes".** The brief asks for news *and notes*. I read **notatki** as short public legal notes, for example "Jak przygotować się do sprawy rozwodowej" ("How to prepare for a divorce case"). They are a second type of public post, next to aktualności, which are firm announcements such as holiday closures. Both types share one editor and one list page, with a filter. If DNW meant private notes for the adwokat, those belong on the booking record in the admin panel instead. Section 8.5 covers that variant.
+**Notes (confirmed by DNW, 14.12.2026).** **Notatki** are public legal notes that the adwokat writes in the admin panel, for example "Jak przygotować się do sprawy rozwodowej" ("How to prepare for a divorce case"). He adds each one to the matching section of the news page, and everyone can read them. They are a second type of public post, next to aktualności, which are firm announcements such as holiday closures. Both types share one editor and one list page, with a filter.
 
 ---
 
@@ -155,7 +155,7 @@ Polish typesetting rules:
 
 ### 4.4 Imagery
 
-- One portrait of the adwokat, black and white or muted, at a 4:5 ratio. It appears on *O kancelarii* and optionally on the home page.
+- **No portrait** (DNW confirmed none is available). The design is fully typographic and must look finished without one. Where a portrait would usually go, use a large EB Garamond pull quote or the facts block (Izba, year of entry, specialisations).
 - Optionally, one exterior photo of the office at ul. Zduńska.
 - No icons, except functional ones (Lucide, 1.5 px stroke): phone, mail, map pin, calendar, arrow, menu, close.
 - The logo is a typographic wordmark, not a pictogram:
@@ -229,7 +229,7 @@ Desktop is described below. Section 9 covers mobile.
 │  04  Prawo administracyjne i podatkowe                       →│
 │  05  Środki odwoławcze                                       →│
 ├───────────────────────────────────────────────────────────────┤
-│  [portrait 4:5]   O KANCELARII                                │
+│  O KANCELARII     (cols 1–4: "od 2016" in large EB Garamond)  │
 │                   Adwokat Kamil Skórski                       │
 │                   Wpisany na listę adwokatów Izby Adwokackiej │
 │                   w Łodzi w 2016 r. Szczególnie zajmuje się   │
@@ -240,7 +240,7 @@ Desktop is described below. Section 9 covers mobile.
 │  [post] │ [post] │ [post]      (3 columns, latest 3)          │
 ├───────────────────────────────────────────────────────────────┤
 │  (ink background)                                             │
-│  Umów konsultację w kancelarii, telefonicznie lub online.     │
+│  Umów konsultację w kancelarii lub telefonicznie.             │
 │  [ WYBIERZ TERMIN ]                                           │
 │  ul. Zduńska 31 A, 99-400 Łowicz · pn–pt 9:30–18:00           │
 ├───────────────────────────────────────────────────────────────┤
@@ -259,14 +259,14 @@ Copy note: "Szczególnie zajmuje się…" ("focuses in particular on…") is fac
 
 ### 6.3 O kancelarii (`/o-kancelarii`)
 
-- A portrait on the left and the bio on the right.
+- No portrait. Left column: a large EB Garamond pull quote or "Adwokat od 2016 r.". Right column: the bio.
 - Facts in a `<dl>`: Izba Adwokacka w Łodzi; on the list of adwokaci since 16.05.2016; languages; insured with OC (if DNW wants to show it).
 - A section "Zasady współpracy" ("How we work"), with three short paragraphs: tajemnica adwokacka (professional secrecy), checking for conflicts of interest, and transparent fees.
 
 ### 6.4 Honorarium (`/honorarium`)
 
 - The content from section 1, set as three numbered paragraphs.
-- Optionally, the price of a first consultation, e.g. "Konsultacja (do 60 min): X zł brutto". Since 2023, prices are allowed, but the page must say whether VAT and expenses are included.
+- **Every consultation is paid** (confirmed by DNW). Show the price of each type, e.g. "Konsultacja w kancelarii (do 60 min): X zł brutto". Since 2023 prices are allowed, but the page must say whether VAT and expenses are included. The prices come from Admin → Ustawienia, so the page and the booking flow always match.
 - A callout: "Opłaty sądowe i skarbowe nie są wliczone w honorarium" ("Court and treasury fees are not included in the fee").
 
 ### 6.5 Aktualności (`/aktualnosci`) and a single post
@@ -308,7 +308,8 @@ A single page with four steps. The progress indicator reads "Krok 2 z 4" ("Step 
 1. **Rodzaj konsultacji** (type of consultation): radio cards.
    - W kancelarii, Łowicz (in the office) · 60 min
    - Telefonicznie (by phone) · 30 min
-   - Online, wideo (video) · 45 min. Only shown if DNW offers it.
+
+   There are no video consultations (confirmed by DNW). Each card shows the price, and a line under the cards reads "Konsultacje są płatne" ("Consultations are paid").
 
    Optionally, the area of law, picked from the 5 areas plus "Inna / nie wiem" ("Other / I don't know"). It helps with preparation and the conflict check.
 2. **Termin** (date and time):
@@ -330,7 +331,7 @@ A single page with four steps. The progress indicator reads "Krok 2 z 4" ("Step 
 - `/umow-konsultacje/wyslano` says: "Dziękujemy. Prośba o konsultację 18 grudnia 2026, 10:00 została wysłana. Potwierdzimy termin e-mailem, zwykle w ciągu jednego dnia roboczego." ("Thank you. The request for a consultation on 18 December 2026 at 10:00 has been sent. We will confirm the time by e-mail, usually within one working day.") It offers an "Dodaj do kalendarza (.ics)" ("Add to calendar") link, which works only once the booking is confirmed.
 - The client receives an e-mail saying the request was received, with a link to `/wizyta/[token]` where they can view or cancel it.
 - The adwokat receives an e-mail notification and sees the request in the admin panel.
-- When the adwokat **confirms**, the client receives an e-mail with an .ics attachment and the address, or the video link.
+- When the adwokat **confirms**, the client receives an e-mail with an .ics attachment and the address (or, for a phone consultation, the note that the adwokat will call).
 - When he **declines**, the client receives a polite e-mail. It gives no reason, which protects professional secrecy and covers conflicts of interest. The slot is released.
 - Requests that have not been confirmed expire after 48 h. The slot is released and the client is told by e-mail.
 - **Cancelling.** The client can cancel up to 24 h before the consultation through the token link. Later than that, the page shows the phone number instead.
@@ -341,7 +342,7 @@ A single page with four steps. The progress indicator reads "Krok 2 z 4" ("Step 
 - If the slot is taken while the client fills in the form, they see a clear message at step 4: "Ten termin został właśnie zajęty. Wybierz inny." ("This time has just been taken. Please choose another.") They are sent back to step 2 with the same day selected.
 - If no slots are free in the next 8 weeks, the page shows a message with the phone number.
 - Spam protection: a honeypot field, rate limiting per IP address, and Cloudflare Turnstile or Vercel BotID only if spam appears. No reCAPTCHA, because it sends data to Google.
-- Payments: none in v1.
+- Payments: every consultation is paid, but there is no online payment in v1. The client pays at the office, or by bank transfer for a phone consultation, with the details given in the confirmation e-mail.
 
 ---
 
@@ -405,7 +406,7 @@ This is the core of what DNW asked for. It has two layers:
 ### 8.7 Ustawienia (settings)
 
 - Office details: address, phone, e-mail and hours. These feed the footer, the Kontakt page and the structured data, so they are edited in one place.
-- Consultation types: name, length, whether it is active, and the location or video link.
+- Consultation types: name, length, price and whether it is active.
 - E-mail templates: a preview of each, with the wording editable.
 - Account: change password, manage 2FA.
 - RODO: export or delete the data of a given client (see 11.3).
@@ -497,7 +498,7 @@ Rules for the build:
   - forms: real `<label>` elements; errors announced through `aria-live="polite"`; the list of errors summarised at the top on submit; autocomplete attributes (`name`, `tel`, `email`);
   - the calendar can be used with the keyboard (arrow keys move between days, Enter selects), following the ARIA grid pattern. The free slots for a day are a list of buttons;
   - text can be resized to 200% without loss of content; the layout reflows at 320 px;
-  - alt text on every image. The portrait reads "Adwokat Kamil Skórski" and **never** "notariusz".
+  - alt text on every image, and **never** "notariusz".
 - An accessibility statement (deklaracja dostępności) in the footer is optional for a private business, but it is a good sign of care.
 
 ---
@@ -539,7 +540,7 @@ Rules for the build:
 
 | Table | Key fields |
 |---|---|
-| `consultation_types` | id, name, duration_min, buffer_min, mode (office, phone or video), active |
+| `consultation_types` | id, name, duration_min, buffer_min, mode (office or phone), price_pln, active |
 | `availability_rules` | id, weekday (0–6), start_time, end_time (the weekly schedule) |
 | `availability_exceptions` | id, date, start_time?, end_time?, kind (`block` or `extra`), note |
 | `bookings` | id, type_id, starts_at, ends_at, status (`pending`, `confirmed`, `declined`, `cancelled`, `expired`, `done` or `no_show`), name, phone, email, opposing_party?, note?, internal_note?, manage_token_hash, created_at |
@@ -551,12 +552,20 @@ The free slots are computed on the server: the weekly rules, plus extra hours, m
 
 ---
 
-## 15. Open questions for DNW
+## 15. Decisions and open questions
 
-1. Online (video) consultations: yes or no? If yes, which tool should the link come from?
-2. Is the first consultation paid? Should its price be shown?
-3. Can we have a professional portrait, and is there a photo of the office?
-4. Does he want a domain e-mail address instead of Gmail?
-5. "Notatki": public legal notes (as assumed here), or private notes?
-6. Domain: keep `kancelaria.lowicz.pl`?
-7. Ask him to check the Google Business profile for the "notariusz" category.
+Decided by DNW on 14.12.2026:
+
+- Notatki are public legal notes, filed under the matching section of the news page.
+- There are no video consultations, only in the office or by phone.
+- Every consultation is paid.
+- There is no portrait. The design is typographic only.
+- Booking: the client chooses one of the free slots, the adwokat gets an e-mail, and he approves or declines it (section 7).
+
+Still open:
+
+1. The price of each consultation type, and whether VAT is included.
+2. Is there a photo of the office?
+3. Does he want a domain e-mail address instead of Gmail?
+4. Domain: keep `kancelaria.lowicz.pl`?
+5. Ask him to check the Google Business profile for the "notariusz" category.
