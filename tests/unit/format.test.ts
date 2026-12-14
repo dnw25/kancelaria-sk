@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { formatDateLong, formatDateShort, formatPhone, formatTime, sierotki, telHref } from "@/lib/format";
+
+describe("format", () => {
+  const d = new Date("2026-12-14T08:30:00Z"); // 9:30 in Warsaw (CET)
+
+  it("formats dates in Polish", () => {
+    expect(formatDateLong(d)).toBe("14 grudnia 2026");
+    expect(formatDateShort(d)).toBe("14.12.2026");
+  });
+
+  it("formats time in Warsaw, 24 h, including summer time", () => {
+    expect(formatTime(d)).toBe("9:30");
+    expect(formatTime(new Date("2027-07-01T16:05:00Z"))).toBe("18:05");
+  });
+
+  it("formats phone numbers", () => {
+    expect(formatPhone("601697802")).toBe("601 697 802");
+    expect(formatPhone("+48 601-697-802")).toBe("601 697 802");
+    expect(telHref("601 697 802")).toBe("tel:+48601697802");
+  });
+
+  it("binds one-letter words to the next word", () => {
+    expect(sierotki("Sprawy w sądzie i u adwokata")).toBe("Sprawy w\u00A0sądzie i\u00A0u\u00A0adwokata");
+    expect(sierotki("Z kancelarii")).toBe("Z\u00A0kancelarii");
+    expect(sierotki("kawa latte")).toBe("kawa latte");
+  });
+});

@@ -1,1 +1,60 @@
 @import "tailwindcss";
+
+/* Design tokens: docs/design-spec.md §4.6 and §13 */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #1c2420;
+  --color-text-2: #3f4a44;
+  --color-text-3: #5a665f;
+  --color-green-deep: #173528;
+  --color-green-dark: #123826;
+  --color-green: #1f5c42;
+  --color-green-bar: #dce6df;
+  --color-tint-1: #eef3ef;
+  --color-tint-2: #f6f9f7;
+  --color-tint-3: #e6eee8;
+  --color-on-green: #c9d8ce;
+  --color-on-green-2: #a9bdb0;
+  --color-border: #8a857b;
+  --color-rule: #c9d8ce;
+  --color-error: #a12a2a;
+  --color-success: #2f6b3f;
+
+  --font-wordmark: var(--font-cormorant), Georgia, serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
+  --font-sans: var(--font-source-sans), system-ui, sans-serif;
+
+  --radius-sm: 2px;
+  --container-page: 1240px;
+  --container-measure: 68ch;
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-white);
+    font-family: var(--font-sans);
+  }
+  a {
+    color: var(--color-green);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--color-green-dark);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-green);
+    outline-offset: 2px;
+  }
+  .on-green :focus-visible {
+    outline-color: var(--color-white);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
