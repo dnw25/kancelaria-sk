@@ -170,6 +170,32 @@ Polish typesetting rules:
 - Page transitions: none.
 - Respect `prefers-reduced-motion` everywhere.
 
+### 4.6 Revised direction: closer to WLRK, more green (14.12.2026, supersedes 4.1–4.4 where they differ)
+
+DNW asked for the layout to follow wlrk.com more closely, with more green. The mockups on the design canvas use this direction.
+
+- **Hero.** Full-screen deep green field (`#173528`) with faint 1 px vertical lines every 240 px, an architectural texture in place of WLRK's building photo. The firm name sits centred in spaced small capitals: "Kancelaria Adwokacka", with "Adwokat Kamil Skórski · Łowicz" under it. A chevron points down. The header over the hero holds only the phone number, an outlined "Umów konsultację" button and a menu button. The menu opens a full-screen green overlay with large serif links.
+- **Section label bars.** Each home-page section opens with a pale green bar (`#DCE6DF`) holding the section name in small uppercase, and a solid green block on the right with "Zobacz więcej ›", as WLRK does with "In the News / View More".
+- **Tiled panels.** Content sits in full-width rows of three tiles, alternating three pale green tints (`#EEF3EF`, `#F6F9F7`, `#E6EEE8`), with a large serif title, a short text and an uppercase green link. One tile per row can be solid green (`#1F5C42`) for the booking call to action.
+- **Typography.** Wordmark: *Cormorant SC* 500. Headings: *Playfair Display* 400 (the WLRK heading style). Text: *Source Sans 3* 400/600. All three include Polish characters.
+- **Palette.** Deep green `#173528` (hero), dark green `#123826` (footer, admin sidebar, hover), green `#1F5C42` (buttons, links, blocks), pale greens `#DCE6DF`, `#E6EEE8`, `#EEF3EF`, `#F6F9F7`, text `#1C2420`, secondary text `#3F4A44` and `#5A665F`, white background. The brass accent is dropped. Every text pair checked at 5:1 or better.
+- **Footer.** Dark green, the small-caps wordmark, then the address, phone, hours, NIP and REGON on two lines, and the legal links.
+
+### 4.7 No AI clichés (anti "AI slop")
+
+The site must look written and designed by a person for this practice. These are banned in design and copy:
+
+- Uppercase tracked "eyebrow" labels above every heading. Uppercase is used only in the label bars, buttons and small links, as on WLRK.
+- Numbered section markers ("01", "02") and decorative numerals.
+- Big-number stat blocks ("od 2016" in giant type, "500+ spraw", "98% skuteczności").
+- Gradient washes, glows, glassmorphism, drop shadows, rounded cards with coloured left borders, emoji and decorative icons.
+- Generic stock or AI-generated imagery (gavels, scales, handshakes, marble columns).
+- Filler copy: "Twój zaufany partner", "kompleksowa obsługa", "z pasją i zaangażowaniem", "w dzisiejszym dynamicznym świecie", triplets of adjectives, rhetorical questions as headings.
+- Em dashes as sentence glue, arrow characters in links ("→"), and friendly greetings in the admin panel ("Dzień dobry!").
+- Invented testimonials, ratings, logos or results.
+
+Copy is short, factual and in plain Polish: what he does, where, when, and how to book. Every sentence should be one the adwokat would sign.
+
 ---
 
 ## 5. Components
@@ -517,15 +543,16 @@ Rules for the build:
 
 ```css
 :root {
-  --paper: #FAF8F4;   --paper-2: #F0ECE4;
-  --ink: #1A1D1B;     --stone: #5C5A54;
-  --rule: #D8D2C6;    --border: #8A857B;
-  --green: #1F4A38;   --green-dark: #163628;
-  --brass: #8A6D3B;
+  --white: #FFFFFF;   --ink: #1C2420;
+  --text-2: #3F4A44;  --text-3: #5A665F;
+  --green-deep: #173528; --green-dark: #123826; --green: #1F5C42;
+  --green-bar: #DCE6DF;  --tint-1: #EEF3EF; --tint-2: #F6F9F7; --tint-3: #E6EEE8;
+  --border: #8A857B;  --rule: #C9D8CE;
   --error: #A12A2A;   --success: #2F6B3F;
 
-  --font-serif: "EB Garamond", Georgia, serif;
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-wordmark: "Cormorant SC", Georgia, serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Source Sans 3", system-ui, sans-serif;
 
   --radius: 2px;
   --focus: 0 0 0 2px var(--paper), 0 0 0 5px var(--green);
