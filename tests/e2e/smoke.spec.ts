@@ -23,6 +23,7 @@ test("unknown practice area shows the not-found page", async ({ page }) => {
   await page.goto("/zakres-spraw/nie-ma");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nie znaleziono strony");
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
+  await expect(page.getByRole("contentinfo")).toHaveCount(1);
 });
 
 test("menu opens, closes on Esc and returns focus", async ({ page }) => {
