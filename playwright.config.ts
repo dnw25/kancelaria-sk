@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
+  workers: 1, // the booking tests share the server's in-memory store
   testDir: "tests/e2e",
   use: {
     baseURL: "http://localhost:3000",
@@ -11,5 +12,7 @@ export default defineConfig({
     command: "npm run start",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
+    // No Supabase or e-mail provider in tests: in-memory store, e-mails written to a folder.
+    env: { USE_MEMORY_DB: "1", EMAIL_OUTBOX_DIR: "test-results/outbox" },
   },
 });

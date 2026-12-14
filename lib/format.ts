@@ -30,3 +30,9 @@ export function telHref(phone: string): string {
 export function sierotki(text: string): string {
   return text.replace(/(?<=^|[\s(„])([aiouwz]) /gi, "$1\u00A0");
 }
+
+/** "piątek, 18 grudnia 2026, 10:00" */
+export function formatSlot(d: Date): string {
+  const day = new Intl.DateTimeFormat("pl-PL", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: TZ }).format(d);
+  return `${day}, ${formatTime(d)}`;
+}

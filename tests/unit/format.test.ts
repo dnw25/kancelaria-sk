@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDateLong, formatDateShort, formatPhone, formatTime, sierotki, telHref } from "@/lib/format";
+import { formatDateLong, formatDateShort, formatPhone, formatSlot, formatTime, sierotki, telHref } from "@/lib/format";
 
 describe("format", () => {
   const d = new Date("2026-12-14T08:30:00Z"); // 9:30 in Warsaw (CET)
@@ -12,6 +12,10 @@ describe("format", () => {
   it("formats time in Warsaw, 24 h, including summer time", () => {
     expect(formatTime(d)).toBe("9:30");
     expect(formatTime(new Date("2027-07-01T16:05:00Z"))).toBe("18:05");
+  });
+
+  it("formats a slot with the weekday", () => {
+    expect(formatSlot(new Date("2026-12-18T09:00:00Z"))).toBe("piątek, 18 grudnia 2026, 10:00");
   });
 
   it("formats phone numbers", () => {
