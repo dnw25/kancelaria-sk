@@ -44,6 +44,13 @@ async function code(state: LoginState, value: string): Promise<LoginState> {
   const sb = await createClient();
   const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: state.factorId!, code: value.replace(/\s/g, "") });
   if (error) return again;
+  // Say so here, instead of the panel silently sending a non-admin back to this page.
+  const { data: isAdmin, error: rpcError } = await sb.rpc("is_admin");
+  if (!isAdmin) {
+    console.error("Admin login refused: account is not in public.admins", rpcError ?? "");
+    await sb.auth.signOut();
+    return { step: "password", error: "To konto nie ma dostępu do panelu. Sprawdź, czy jest dodane do listy administratorów (tabela admins)." };
+  }
   redirect("/admin/pulpit");
 }
 
