@@ -4,6 +4,7 @@ import type { Booking, ConsultationType } from "@/lib/db/types";
 import { sendEmail } from "@/lib/email";
 import { sendSms } from "@/lib/sms";
 import { formatDateShort, formatSlot, formatTime } from "@/lib/format";
+import { defaultContact, getContact, type Contact } from "@/lib/contact";
 import { site } from "@/lib/site";
 import { freeSlots, type Slot } from "@/lib/slots";
 
@@ -26,10 +27,11 @@ export async function slotsFor(type: ConsultationType, now = new Date(), minNoti
   });
 }
 
-export const signature = `${site.name}\n${site.street}, ${site.city} · tel. ${site.phone}`;
+export const signature = (c: Contact) => `${site.name}\n${c.street}, ${c.city} · tel. ${c.phone}`;
 
 // E-mails carry only the date, time, type and place: never the note or the opposing party (tajemnica adwokacka).
 export async function sendRequestEmails(b: Pick<Booking, "starts_at" | "email" | "name">, type: ConsultationType, token: string) {
+  const c = await getContact();
   const when = formatSlot(new Date(b.starts_at));
   await sendEmail({
     to: b.email,
@@ -45,11 +47,11 @@ export async function sendRequestEmails(b: Pick<Booking, "starts_at" | "email" |
       "",
       `Sprawdzenie lub odwołanie prośby: ${site.url}/wizyta/${token}`,
       "",
-      signature,
+      signature(c),
     ].join("\n"),
   });
   await sendEmail({
-    to: process.env.ADWOKAT_EMAIL || site.email,
+    to: process.env.ADWOKAT_EMAIL || c.email,
     subject: `Nowa prośba o konsultację: ${when}`,
     text: [`${b.name} prosi o konsultację.`, `Rodzaj: ${type.name}`, `Termin: ${when}`, "", `Potwierdź lub odrzuć: ${site.url}/admin/pulpit`].join("\n"),
   });
@@ -75,14 +77,14 @@ export async function sendAdwokatSms(b: Pick<Booking, "starts_at" | "name">, typ
 }
 
 /** Confirmation for the client after the adwokat approves (or moves) the consultation: date, place, whom to call. */
-export function clientSmsText(b: Pick<Booking, "starts_at">, type: ConsultationType, rescheduled = false): string {
+export function clientSmsText(b: Pick<Booking, "starts_at">, type: ConsultationType, rescheduled = false, c: Contact = defaultContact): string {
   const d = new Date(b.starts_at);
-  const where = type.mode === "office" ? `${site.street}, ${site.city}` : "telefonicznie, adwokat zadzwoni";
-  return `${rescheduled ? "Nowy termin konsultacji" : "Potwierdzamy konsultacje"}: ${formatDateShort(d).slice(0, 5)} ${formatTime(d)}, ${where}. ${site.person}. W razie zmian prosimy o telefon: ${site.phone}`;
+  const where = type.mode === "office" ? `${c.street}, ${c.city}` : "telefonicznie, adwokat zadzwoni";
+  return `${rescheduled ? "Nowy termin konsultacji" : "Potwierdzamy konsultacje"}: ${formatDateShort(d).slice(0, 5)} ${formatTime(d)}, ${where}. ${site.person}. W razie zmian prosimy o telefon: ${c.phone}`;
 }
 
 export async function sendClientSms(b: Pick<Booking, "starts_at" | "phone">, type: ConsultationType, rescheduled = false) {
-  await sendSms(b.phone, clientSmsText(b, type, rescheduled)).catch((e) => console.error("SMS to client failed:", e));
+  await sendSms(b.phone, clientSmsText(b, type, rescheduled, await getContact())).catch((e) => console.error("SMS to client failed:", e));
 }
 
 /** Clients may cancel online until 24 h before the consultation; later they phone. */
@@ -94,7 +96,7 @@ const icsDate = (iso: string) => iso.replace(/[-:]/g, "").replace(/\.\d{3}/, "")
 const icsText = (s: string) => s.replace(/[\\,;]/g, (c) => `\\${c}`);
 
 /** A one-event calendar file for a confirmed consultation. */
-export function bookingIcs(b: Pick<Booking, "id" | "starts_at" | "ends_at">, type: ConsultationType): string {
+export function bookingIcs(b: Pick<Booking, "id" | "starts_at" | "ends_at">, type: ConsultationType, c: Contact): string {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -105,17 +107,18 @@ export function bookingIcs(b: Pick<Booking, "id" | "starts_at" | "ends_at">, typ
     `DTSTART:${icsDate(new Date(b.starts_at).toISOString())}`,
     `DTEND:${icsDate(new Date(b.ends_at).toISOString())}`,
     `SUMMARY:${icsText(`Konsultacja: ${site.person}`)}`,
-    `LOCATION:${icsText(type.mode === "office" ? `${site.street}, ${site.city}` : "Telefonicznie")}`,
+    `LOCATION:${icsText(type.mode === "office" ? `${c.street}, ${c.city}` : "Telefonicznie")}`,
     "END:VEVENT",
     "END:VCALENDAR",
     "",
   ].join("\r\n");
 }
 
-export const place = (type: ConsultationType) =>
-  type.mode === "office" ? `Miejsce: ${site.street}, ${site.city}` : "Adwokat zadzwoni na podany numer o ustalonej godzinie.";
+export const place = (type: ConsultationType, c: Contact) =>
+  type.mode === "office" ? `Miejsce: ${c.street}, ${c.city}` : "Adwokat zadzwoni na podany numer o ustalonej godzinie.";
 
 export async function sendConfirmedEmail(b: Booking, type: ConsultationType, rescheduled = false) {
+  const c = await getContact();
   const when = formatSlot(new Date(b.starts_at));
   await sendEmail({
     to: b.email,
@@ -126,18 +129,19 @@ export async function sendConfirmedEmail(b: Booking, type: ConsultationType, res
       rescheduled ? "termin konsultacji został zmieniony." : "potwierdzamy termin konsultacji.",
       `Rodzaj: ${type.name}`,
       `Termin: ${when}`,
-      place(type),
+      place(type, c),
       "",
       "Konsultacja jest płatna. Koszt ustalany jest indywidualnie.",
       "W razie potrzeby wizytę można odwołać najpóźniej 24 godziny wcześniej, telefonicznie lub przez link z pierwszej wiadomości.",
       "",
-      signature,
+      signature(c),
     ].join("\n"),
-    attachments: [{ filename: "konsultacja.ics", content: bookingIcs(b, type) }],
+    attachments: [{ filename: "konsultacja.ics", content: bookingIcs(b, type, c) }],
   });
 }
 
 export async function sendDeclinedEmail(b: Booking) {
+  const c = await getContact();
   const when = formatSlot(new Date(b.starts_at));
   await sendEmail({
     to: b.email,
@@ -146,9 +150,9 @@ export async function sendDeclinedEmail(b: Booking) {
       "Dzień dobry,",
       "",
       `niestety nie możemy przyjąć prośby o konsultację w terminie ${when}.`,
-      `W razie pytań prosimy o kontakt telefoniczny: ${site.phone}.`,
+      `W razie pytań prosimy o kontakt telefoniczny: ${c.phone}.`,
       "",
-      signature,
+      signature(c),
     ].join("\n"),
   });
 }

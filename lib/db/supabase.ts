@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Rule } from "@/lib/slots";
-import type { Availability, Booking, ConsultationType, Post, Settings, Store, StoredException } from "./types";
+import type { Availability, Booking, ConsultationType, Contact, Post, Settings, Store, StoredException } from "./types";
 
 /** Server-only store using the service role. Admin callers must check requireAdmin() first. */
 export function supabaseStore(): Store {
@@ -75,6 +75,13 @@ export function supabaseStore(): Store {
     },
     async updateSettings(s) {
       check(await sb.from("settings").update(s).eq("id", true));
+    },
+    async contact() {
+      const row = check(await sb.from("settings").select("street, city, phone, email, hours").single()) as Record<string, string | null>;
+      return Object.fromEntries(Object.entries(row).filter(([, v]) => v)) as Partial<Contact>;
+    },
+    async updateContact(c) {
+      check(await sb.from("settings").update(c).eq("id", true));
     },
     async publishedPosts({ type, area, limit = 10, offset = 0 }) {
       let q = publicPosts();

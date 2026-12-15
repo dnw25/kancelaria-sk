@@ -1,6 +1,8 @@
 import type { Busy, Exception, Rule } from "@/lib/slots";
 
 export type ConsultationType = { id: number; slug: string; name: string; duration_min: number; buffer_min: number; mode: "office" | "phone" };
+/** Contact details shown on the site; empty fields fall back to the defaults in lib/site.ts. */
+export type Contact = { street: string; city: string; phone: string; email: string; hours: string };
 export type Settings = { min_notice_hours: number; max_weeks_ahead: number; pending_expiry_hours: number };
 export type BookingStatus = "pending" | "confirmed" | "declined" | "cancelled" | "expired" | "done" | "no_show";
 
@@ -62,6 +64,8 @@ export interface Store {
   deleteException(id: number): Promise<void>;
   settings(): Promise<Settings>;
   updateSettings(s: Settings): Promise<void>;
+  contact(): Promise<Partial<Contact>>;
+  updateContact(c: Contact): Promise<void>;
 
   // Posts
   publishedPosts(q: PostQuery): Promise<{ posts: Post[]; total: number }>;

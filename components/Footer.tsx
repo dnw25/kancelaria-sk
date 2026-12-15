@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { telHref } from "@/lib/format";
+import { getContact } from "@/lib/contact";
 import { site } from "@/lib/site";
 
-export function Footer() {
+export async function Footer() {
+  const c = await getContact();
   return (
     <footer className="on-green bg-green-dark text-on-green-2">
       <div className="mx-auto flex max-w-page flex-wrap items-end justify-between gap-8 px-5 py-14 md:px-15">
@@ -11,8 +13,8 @@ export function Footer() {
             {site.firm} · {site.person}
           </p>
           <p className="text-[15px] leading-relaxed">
-            {site.street}, {site.city} · t.{" "}
-            <a href={telHref(site.phone)} className="text-on-green-2 hover:text-white">{site.phone}</a> · {site.hours}
+            {c.street}, {c.city} · t.{" "}
+            <a href={telHref(c.phone)} className="text-on-green-2 hover:text-white">{c.phone}</a> · {c.hours}
             <br />
             NIP {site.nip} · REGON {site.regon}
           </p>

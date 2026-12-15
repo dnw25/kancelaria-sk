@@ -96,16 +96,16 @@ test("blocking a day removes it from the public calendar", async ({ page, browse
 
 async function newPost(page: Page, title: string, intent: "Opublikuj" | "Zapisz szkic" | "Zaplanuj", opts: { note?: boolean; scheduleAt?: string } = {}) {
   await page.goto("/admin/wpisy/nowy");
-  await page.getByLabel("Tytuł").fill(title);
+  await page.getByLabel("Tytuł", { exact: true }).fill(title);
   if (opts.note) {
-    await page.getByLabel("Rodzaj").selectOption("notatka");
-    await page.getByLabel("Dziedzina").selectOption("prawo-rodzinne");
+    await page.getByLabel("Notatka prawna").check();
+    await page.getByLabel("Dziedzina prawa").selectOption("prawo-rodzinne");
   }
-  await page.getByLabel("Zajawka (do 200 znaków, w listach i w opisie dla wyszukiwarek)").fill(`Zajawka: ${title}`);
+  await page.getByLabel("Krótki opis").fill(`Zajawka: ${title}`);
   const body = page.getByRole("textbox", { name: "Treść wpisu" });
   await body.click();
   await page.keyboard.type("Pierwszy akapit wpisu.");
-  if (opts.scheduleAt) await page.getByLabel("Data publikacji").fill(opts.scheduleAt);
+  if (opts.scheduleAt) await page.getByLabel("Data i godzina publikacji").fill(opts.scheduleAt);
   await page.getByRole("button", { name: intent }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Edycja wpisu" })).toBeVisible();
 }
@@ -136,4 +136,34 @@ test("published, draft and scheduled posts show or hide correctly", async ({ pag
 
   await page.goto("/aktualnosci/szkic-niewidoczny");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nie znaleziono strony");
+});
+
+test("contact details edited in the panel show on the site", async ({ page }) => {
+  await login(page);
+  await page.goto("/admin/ustawienia");
+  await page.getByLabel("Godziny pracy").fill("pn–pt 10:00–17:00");
+  await page.getByRole("button", { name: "Zapisz" }).click();
+  await expect(page.getByRole("status")).toHaveText("Zapisano.");
+  await page.goto("/kontakt");
+  await expect(page.locator("main")).toContainText("pn–pt 10:00–17:00");
+  await expect(page.locator("footer")).toContainText("pn–pt 10:00–17:00");
+  // Put the default back so other tests see the usual hours.
+  await page.goto("/admin/ustawienia");
+  await page.getByLabel("Godziny pracy").fill("pn–pt 9:30–18:00");
+  await page.getByRole("button", { name: "Zapisz" }).click();
+  await expect(page.getByRole("status")).toHaveText("Zapisano.");
+});
+
+test("hours for one future week can be changed in advance", async ({ page }) => {
+  await login(page);
+  await page.goto("/admin/dostepnosc");
+  await page.getByRole("link", { name: "Następny tydzień" }).click();
+  await expect(page.getByRole("link", { name: "bieżący tydzień" })).toBeVisible();
+  const week = page.locator("form").filter({ has: page.getByRole("button", { name: "Zapisz ten tydzień" }) });
+  await week.locator('input[type="time"]').first().fill("10:00");
+  await week.getByRole("button", { name: "Zapisz ten tydzień" }).click();
+  await expect(week.getByRole("status")).toHaveText("Zapisano tydzień.");
+  await page.reload();
+  await expect(week.getByText("zmienione")).toHaveCount(1);
+  await expect(week.locator('input[type="time"]').first()).toHaveValue("10:00");
 });

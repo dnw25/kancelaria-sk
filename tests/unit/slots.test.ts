@@ -59,6 +59,13 @@ describe("freeSlots", () => {
     expect(t).toEqual(["10:00", "10:30", "11:00"]);
   });
 
+  it("hours set for one day replace the weekly schedule, also on a holiday", () => {
+    const hours = (date: string) => ({ date, start_time: "12:00", end_time: "14:00", kind: "hours" as const });
+    expect(times({ exceptions: [hours("2027-01-05")] }, "2027-01-05")).toEqual(["12:00", "12:30", "13:00"]);
+    expect(times({ exceptions: [hours("2027-01-06")] }, "2027-01-06")).toEqual(["12:00", "12:30", "13:00"]);
+    expect(times({ exceptions: [hours("2027-01-05")] }, "2027-01-07")).toHaveLength(16);
+  });
+
   it("is closed on public holidays (Trzech Króli, Easter Monday, Wigilia)", () => {
     expect(times({}, "2027-01-06")).toEqual([]);
     expect(times({ now: warsawToUtc("2027-03-20", "08:00") }, "2027-03-29")).toEqual([]);

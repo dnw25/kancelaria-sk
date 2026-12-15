@@ -1,32 +1,58 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { addException, saveWeekly, saveWindow, type ExceptionState } from "../actions";
+import { addException, saveWeek, saveWeekly, saveWindow, type ExceptionState } from "../actions";
 import { input, okBtn } from "../ui";
 
-const DAYS: [number, string][] = [[1, "Poniedziałek"], [2, "Wtorek"], [3, "Środa"], [4, "Czwartek"], [5, "Piątek"], [6, "Sobota"], [0, "Niedziela"]];
+export type Hours = { start: string; end: string };
+export type DayRow = { key: string; label: string; hours: Hours[]; tag?: string };
 
-export function WeeklyForm({ initial }: { initial: Record<number, string> }) {
-  const [message, action, pending] = useActionState(saveWeekly, undefined);
+/** One schedule: a row per day with a switch and "od–do" time pickers. Used for the standing schedule and for one week. */
+export function ScheduleForm({ rows, week, saveLabel }: { rows: DayRow[]; week?: string; saveLabel: string }) {
+  const [message, action, pending] = useActionState(week ? saveWeek : saveWeekly, undefined);
+  const [days, setDays] = useState(() => Object.fromEntries(rows.map((r) => [r.key, { on: r.hours.length > 0, hours: r.hours.length ? r.hours : [{ start: "09:30", end: "18:00" }] }])));
+  const set = (key: string, change: Partial<(typeof days)[string]>) => setDays({ ...days, [key]: { ...days[key], ...change } });
+  const setHours = (key: string, i: number, h: Partial<Hours>) => set(key, { hours: days[key].hours.map((x, j) => (j === i ? { ...x, ...h } : x)) });
   return (
     <form action={action}>
-      {DAYS.map(([wd, name]) => (
-        <div key={wd} className="grid grid-cols-[150px_minmax(0,1fr)] items-center gap-4 border-b border-tint-3 px-6 py-3">
-          <label className="flex items-center gap-2.5">
-            <input type="checkbox" name={`on-${wd}`} defaultChecked={Boolean(initial[wd])} className="h-5 w-5 accent-green" />
-            {name}
-          </label>
-          <input
-            name={`ranges-${wd}`}
-            aria-label={`Godziny: ${name}`}
-            defaultValue={initial[wd] ?? ""}
-            placeholder="np. 9:30-13:00, 14:00-18:00"
-            className={input}
-          />
-        </div>
-      ))}
+      {week && <input type="hidden" name="week" value={week} />}
+      {rows.map((r) => {
+        const d = days[r.key];
+        return (
+          <div key={r.key} className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-tint-3 px-6 py-3">
+            <label className="flex min-h-10 w-44 cursor-pointer items-center gap-2.5">
+              <input type="checkbox" name={`on-${r.key}`} checked={d.on} onChange={(e) => set(r.key, { on: e.target.checked })} className="h-5 w-5 accent-green" />
+              <span>
+                {r.label}
+                {r.tag && <span className="ml-2 text-sm text-text-3">{r.tag}</span>}
+              </span>
+            </label>
+            {d.on ? (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                {d.hours.map((h, i) => (
+                  <span key={i} className="flex items-center gap-1.5">
+                    <input type="time" name={`start-${r.key}`} aria-label={`${r.label}: od`} value={h.start} onChange={(e) => setHours(r.key, i, { start: e.target.value })} required className={`${input} w-30`} />
+                    <span aria-hidden>do</span>
+                    <input type="time" name={`end-${r.key}`} aria-label={`${r.label}: do`} value={h.end} onChange={(e) => setHours(r.key, i, { end: e.target.value })} required className={`${input} w-30`} />
+                    {d.hours.length > 1 && (
+                      <button type="button" onClick={() => set(r.key, { hours: d.hours.filter((_, j) => j !== i) })} aria-label={`${r.label}: usuń godziny`} className="cursor-pointer px-1 text-sm text-text-3 underline hover:text-error">
+                        usuń
+                      </button>
+                    )}
+                  </span>
+                ))}
+                <button type="button" onClick={() => set(r.key, { hours: [...d.hours, { start: "", end: "" }] })} className="cursor-pointer text-sm text-green underline">
+                  dodaj godziny
+                </button>
+              </div>
+            ) : (
+              <span className="text-text-3">nieczynne</span>
+            )}
+          </div>
+        );
+      })}
       <div className="flex items-center gap-4 px-6 py-4">
-        <button className={okBtn} disabled={pending}>Zapisz grafik</button>
+        <button className={okBtn} disabled={pending}>{saveLabel}</button>
         {message && <p role="status" className="text-sm">{message}</p>}
       </div>
     </form>
@@ -60,7 +86,7 @@ export function ExceptionForm() {
           </>
         )}
       </div>
-      <label className="flex flex-col gap-1">Powód (widoczny tylko w panelu)<input {...field("note")} className={input} /></label>
+      <label className="flex flex-col gap-1">Powód (dla siebie)<input {...field("note")} className={input} /></label>
       {state.warn && (
         <div role="alert" className="text-error">
           <p className="mb-2">{state.warn}</p>

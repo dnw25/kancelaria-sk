@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { nav, site } from "@/lib/site";
+import type { Contact } from "@/lib/contact";
+import { nav } from "@/lib/site";
 
 /** Menu button and full-screen overlay. A modal <dialog> traps focus, closes on Esc and returns focus to the button. */
-export function Menu() {
+export function Menu({ contact: c }: { contact: Contact }) {
   const ref = useRef<HTMLDialogElement>(null);
   const close = () => ref.current?.close();
   return (
@@ -43,7 +44,7 @@ export function Menu() {
             </Link>
           </nav>
           <p className="mb-10 pl-[8%] text-base text-on-green md:pl-[12%]">
-            {site.street}, {site.city} · {site.hours}
+            {c.street}, {c.city} · {c.hours}
           </p>
         </div>
       </dialog>

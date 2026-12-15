@@ -1,4 +1,5 @@
 import { telHref } from "@/lib/format";
+import { getContact } from "@/lib/contact";
 import { site } from "@/lib/site";
 import { ChevronDown } from "./icons";
 import { SiteHeader } from "./SiteHeader";
@@ -6,7 +7,8 @@ import { SiteHeader } from "./SiteHeader";
 const lines = "bg-green-deep bg-[linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] bg-size-[98px_100%] md:bg-size-[240px_100%]";
 
 /** Full-screen green field (Start only): the Adwokatura Polska sign, the small-caps wordmark and the phone, centred. */
-export function Hero({ nextId }: { nextId: string }) {
+export async function Hero({ nextId }: { nextId: string }) {
+  const c = await getContact();
   return (
     <header className={`on-green flex h-[80dvh] min-h-120 flex-col text-white md:h-dvh md:max-h-215 ${lines}`}>
       <SiteHeader variant="hero" />
@@ -15,8 +17,8 @@ export function Hero({ nextId }: { nextId: string }) {
         <img src={site.adwokaturaLogo} alt="Adwokatura Polska" className="mb-8 h-24 w-auto md:mb-10 md:h-32" />
         <h1 className="font-wordmark text-[32px] leading-tight tracking-[.06em] md:text-[46px]">{site.firm}</h1>
         <p className="mt-3 font-wordmark text-[19px] tracking-[.06em] text-on-green md:mt-4 md:text-2xl">{site.person} · Łowicz</p>
-        <a href={telHref(site.phone)} className="mt-2 font-wordmark text-[19px] tracking-[.06em] text-on-green hover:text-white md:text-2xl">
-          {site.phone}
+        <a href={telHref(c.phone)} className="mt-2 font-wordmark text-[19px] tracking-[.06em] text-on-green hover:text-white md:text-2xl">
+          {c.phone}
         </a>
       </div>
       <a href={`#${nextId}`} aria-label="Przewiń w dół" className="mb-16 self-center p-2 text-white hover:text-green-bar md:mb-18">

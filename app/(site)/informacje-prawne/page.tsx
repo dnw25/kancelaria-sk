@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { PageHead } from "@/components/Hero";
 import { Prose } from "@/components/Prose";
+import { getContact } from "@/lib/contact";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Informacje prawne" };
 
 // TODO(before launch): add the OC insurer (name and address) once the adwokat supplies it.
-export default function InformacjePrawne() {
+export default async function InformacjePrawne() {
+  const c = await getContact();
   return (
     <>
       <PageHead title="Informacje prawne" crumbs={[{ href: "/", label: "Start" }]} />
@@ -16,9 +18,9 @@ export default function InformacjePrawne() {
             <dt>Usługodawca</dt>
             <dd>{site.name}</dd>
             <dt>Adres</dt>
-            <dd>{site.street}, {site.city}</dd>
+            <dd>{c.street}, {c.city}</dd>
             <dt>Kontakt</dt>
-            <dd>tel. {site.phone}, e-mail {site.email}</dd>
+            <dd>tel. {c.phone}, e-mail {c.email}</dd>
             <dt>NIP / REGON</dt>
             <dd>{site.nip} / {site.regon}</dd>
             <dt>Tytuł zawodowy</dt>
