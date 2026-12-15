@@ -25,6 +25,8 @@ export async function Footer() {
           <Link href="/polityka-prywatnosci" className="text-on-green hover:text-white">Polityka prywatności</Link>
           {" · "}
           <Link href="/admin" className="text-on-green hover:text-white">Panel</Link>
+          <br />
+          <a href="https://www.dnw-itservices.com/" target="_blank" rel="noopener" className="text-[13px] text-on-green-2 hover:text-white">.dnw_itservices</a>
         </p>
       </div>
     </footer>
