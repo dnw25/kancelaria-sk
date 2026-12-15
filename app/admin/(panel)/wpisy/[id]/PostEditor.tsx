@@ -35,24 +35,35 @@ export function PostEditor({ post }: { post: Post | null }) {
     }),
   });
   const [linkUrl, setLinkUrl] = useState("");
+  const [linkOpen, setLinkOpen] = useState(false);
+  const [slugOpen, setSlugOpen] = useState(false);
+  const [excerptLen, setExcerptLen] = useState(post?.excerpt?.length ?? 0);
 
   const hints = ethicsHints(`${title} ${plain}`);
   const tool = (label: string, on: boolean | undefined, run: () => void) => (
-    <button type="button" aria-pressed={Boolean(on)} onClick={run} className={`${smallBtn} border ${on ? "border-green bg-green text-white" : "border-rule bg-white"}`}>
+    <button type="button" aria-pressed={Boolean(on)} onClick={run} className={`min-h-9 cursor-pointer rounded-sm px-3 text-sm ${on ? "bg-green text-white" : "hover:bg-tint-3"}`}>
       {label}
     </button>
   );
+  const sep = <span aria-hidden className="mx-1 h-6 w-px bg-rule" />;
   const chain = () => editor!.chain().focus();
+  const hint = "text-sm text-text-3";
+  const field = "flex flex-col gap-1.5";
+  const kinds = [
+    { value: "aktualnosc", name: "Aktualność", desc: "Krótka informacja z kancelarii, np. zmiana godzin pracy." },
+    { value: "notatka", name: "Notatka prawna", desc: "Artykuł o przepisach, przypisany do dziedziny prawa." },
+  ] as const;
 
   return (
-    <form action={action} className="grid max-w-200 gap-5">
+    <form action={action} className="grid max-w-200 gap-7">
       {post && <input type="hidden" name="id" value={post.id} />}
       <input type="hidden" name="body" value={body} />
       {post?.published_at && <input type="hidden" name="published_at" value={post.published_at} />}
 
-      <label className="flex flex-col gap-1">
-        Tytuł
+      <div className={field}>
+        <label htmlFor="post-title" className="font-semibold">Tytuł</label>
         <input
+          id="post-title"
           name="title"
           required
           value={title}
@@ -62,66 +73,112 @@ export function PostEditor({ post }: { post: Post | null }) {
           }}
           className={`${input} h-12 text-lg`}
         />
-      </label>
-      <label className="flex flex-col gap-1">
-        Adres (slug)
-        <input name="slug" value={slug} onChange={(e) => { setSlug(e.target.value); setSlugTouched(true); }} className={input} />
-        <span className="text-sm text-text-3">/aktualnosci/{slug || "…"}</span>
-      </label>
-      <div className="flex flex-wrap gap-4">
-        <label className="flex flex-col gap-1">
-          Rodzaj
-          <select name="type" value={type} onChange={(e) => setType(e.target.value as Post["type"])} className={input}>
-            <option value="aktualnosc">Aktualność</option>
-            <option value="notatka">Notatka</option>
-          </select>
-        </label>
-        {type === "notatka" && (
-          <>
-            <label className="flex flex-col gap-1">
-              Dziedzina
-              <select name="area" defaultValue={post?.area ?? ""} className={input}>
-                <option value="">Bez dziedziny</option>
-                {areas.map((a) => <option key={a.slug} value={a.slug}>{a.title}</option>)}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1">
-              Stan prawny na dzień
-              <input type="date" name="legal_state_date" defaultValue={post?.legal_state_date ?? ""} className={input} />
-            </label>
-          </>
-        )}
-      </div>
-      <label className="flex flex-col gap-1">
-        Zajawka (do 200 znaków, w listach i w opisie dla wyszukiwarek)
-        <textarea name="excerpt" maxLength={200} rows={2} defaultValue={post?.excerpt ?? ""} className="rounded-sm border border-border bg-white p-3" />
-      </label>
-
-      <div>
-        <p className="mb-1" id="body-label">Treść</p>
-        <div role="toolbar" aria-label="Formatowanie" className="flex flex-wrap gap-1.5 border border-b-0 border-border bg-tint-2 p-2">
-          {editor && (
-            <>
-              {tool("Nagłówek", active?.h2, () => chain().toggleHeading({ level: 2 }).run())}
-              {tool("Podtytuł", active?.h3, () => chain().toggleHeading({ level: 3 }).run())}
-              {tool("Pogrubienie", active?.bold, () => chain().toggleBold().run())}
-              {tool("Kursywa", active?.italic, () => chain().toggleItalic().run())}
-              {tool("Lista", active?.bullet, () => chain().toggleBulletList().run())}
-              {tool("Lista numerowana", active?.ordered, () => chain().toggleOrderedList().run())}
-              {tool("Cytat", active?.quote, () => chain().toggleBlockquote().run())}
-              <span className="flex items-center gap-1">
-                <input aria-label="Adres linku" placeholder="https://…" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} className={`${input} h-10 w-44`} />
-                {tool(active?.link ? "Usuń link" : "Dodaj link", active?.link, () => {
-                  if (active?.link) chain().unsetLink().run();
-                  else if (linkUrl) chain().extendMarkRange("link").setLink({ href: linkUrl }).run();
-                  setLinkUrl("");
-                })}
-              </span>
-            </>
+        <div className={`${hint} flex flex-wrap items-center gap-x-2`}>
+          <span>Adres na stronie: /aktualnosci/{slug || "…"}</span>
+          {!slugOpen && (
+            <button type="button" onClick={() => setSlugOpen(true)} className="cursor-pointer text-green underline">zmień</button>
           )}
         </div>
-        <div className="border border-border bg-white">
-          <EditorContent editor={editor} />
+        {slugOpen ? (
+          <label className={`${field} mt-1 text-sm`}>
+            Adres wpisu
+            <input name="slug" value={slug} onChange={(e) => { setSlug(e.target.value); setSlugTouched(true); }} className={`${input} max-w-96`} />
+          </label>
+        ) : (
+          <input type="hidden" name="slug" value={slug} />
+        )}
+      </div>
+
+      <fieldset className={field}>
+        <legend className="mb-1.5 font-semibold">Rodzaj wpisu</legend>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {kinds.map((k) => (
+            <label key={k.value} className={`flex cursor-pointer gap-3 rounded-sm border p-4 ${type === k.value ? "border-green bg-tint-1" : "border-rule bg-white"}`}>
+              <input type="radio" name="type" value={k.value} checked={type === k.value} onChange={() => setType(k.value)} className="mt-1 accent-green" />
+              <span>
+                <span className="block font-semibold">{k.name}</span>
+                <span className={hint}>{k.desc}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      {type === "notatka" && (
+        <div className="flex flex-wrap gap-5">
+          <label className={field}>
+            Dziedzina prawa
+            <select name="area" defaultValue={post?.area ?? ""} className={input}>
+              <option value="">Bez dziedziny</option>
+              {areas.map((a) => <option key={a.slug} value={a.slug}>{a.title}</option>)}
+            </select>
+          </label>
+          <label className={field}>
+            Stan prawny na dzień
+            <input type="date" name="legal_state_date" defaultValue={post?.legal_state_date ?? ""} className={input} />
+            <span className={hint}>Data, na którą opis przepisów jest aktualny.</span>
+          </label>
+        </div>
+      )}
+
+      <div className={field}>
+        <label htmlFor="post-excerpt" className="font-semibold">Krótki opis</label>
+        <span id="excerpt-hint" className={hint}>Jedno lub dwa zdania widoczne na liście wpisów i w wynikach Google.</span>
+        <textarea
+          id="post-excerpt"
+          name="excerpt"
+          maxLength={200}
+          rows={2}
+          aria-describedby="excerpt-hint"
+          defaultValue={post?.excerpt ?? ""}
+          onChange={(e) => setExcerptLen(e.target.value.length)}
+          className="rounded-sm border border-border bg-white p-3"
+        />
+        <span className={`${hint} self-end`}>{excerptLen} / 200 znaków</span>
+      </div>
+
+      <div className={field}>
+        <p className="font-semibold" id="body-label">Treść</p>
+        <div>
+          <div role="toolbar" aria-label="Formatowanie" className="flex flex-wrap items-center gap-1 rounded-t-sm border border-b-0 border-border bg-tint-2 px-2 py-1.5">
+            {editor && (
+              <>
+                {tool("Nagłówek", active?.h2, () => chain().toggleHeading({ level: 2 }).run())}
+                {tool("Podtytuł", active?.h3, () => chain().toggleHeading({ level: 3 }).run())}
+                {sep}
+                {tool("Pogrubienie", active?.bold, () => chain().toggleBold().run())}
+                {tool("Kursywa", active?.italic, () => chain().toggleItalic().run())}
+                {sep}
+                {tool("Wypunktowanie", active?.bullet, () => chain().toggleBulletList().run())}
+                {tool("Numeracja", active?.ordered, () => chain().toggleOrderedList().run())}
+                {tool("Cytat", active?.quote, () => chain().toggleBlockquote().run())}
+                {sep}
+                {active?.link
+                  ? tool("Usuń link", true, () => chain().unsetLink().run())
+                  : tool("Link", linkOpen, () => setLinkOpen(!linkOpen))}
+              </>
+            )}
+          </div>
+          {linkOpen && !active?.link && (
+            <div className="flex flex-wrap items-center gap-2 border border-b-0 border-border bg-tint-2 px-3 py-2">
+              <input aria-label="Adres linku" placeholder="https://" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} className={`${input} h-9 w-72`} />
+              <button
+                type="button"
+                className={`${smallBtn} min-h-9 bg-green text-white`}
+                onClick={() => {
+                  if (linkUrl) chain().extendMarkRange("link").setLink({ href: linkUrl }).run();
+                  setLinkUrl("");
+                  setLinkOpen(false);
+                }}
+              >
+                Wstaw link
+              </button>
+              <span className={hint}>Najpierw zaznacz w tekście słowa, które mają być linkiem.</span>
+            </div>
+          )}
+          <div className="rounded-b-sm border border-border bg-white">
+            <EditorContent editor={editor} />
+          </div>
         </div>
       </div>
 
@@ -133,14 +190,21 @@ export function PostEditor({ post }: { post: Post | null }) {
       {state.error && <p role="alert" className="text-error">{state.error}</p>}
       {state.saved && <p role="status" className="text-success">{state.saved}</p>}
 
-      <div className="flex flex-wrap items-end gap-3">
-        <button name="intent" value="draft" className={plainBtn} disabled={pending}>Zapisz szkic</button>
-        <button name="intent" value="publish" className={okBtn} disabled={pending}>Opublikuj</button>
-        <span className="flex items-end gap-2">
-          <label className="flex flex-col gap-1 text-sm">Data publikacji<input type="datetime-local" name="schedule_at" className={input} /></label>
+      <section aria-label="Publikacja" className="grid gap-5 border border-rule bg-tint-2 p-5">
+        <div className="flex flex-wrap items-center gap-3">
+          <button name="intent" value="draft" className={plainBtn} disabled={pending}>Zapisz szkic</button>
+          <button name="intent" value="publish" className={okBtn} disabled={pending}>Opublikuj</button>
+          <span className={hint}>Szkic nie jest widoczny na stronie.</span>
+        </div>
+        <div className="flex flex-wrap items-end gap-3 border-t border-rule pt-5">
+          <label className={`${field} text-sm`}>
+            Data i godzina publikacji
+            <input type="datetime-local" name="schedule_at" className={input} />
+          </label>
           <button name="intent" value="schedule" className={plainBtn} disabled={pending}>Zaplanuj</button>
-        </span>
-      </div>
+          <span className={`${hint} self-center`}>Wpis pojawi się na stronie sam o tej godzinie.</span>
+        </div>
+      </section>
     </form>
   );
 }

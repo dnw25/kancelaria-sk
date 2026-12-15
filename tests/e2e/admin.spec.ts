@@ -96,16 +96,16 @@ test("blocking a day removes it from the public calendar", async ({ page, browse
 
 async function newPost(page: Page, title: string, intent: "Opublikuj" | "Zapisz szkic" | "Zaplanuj", opts: { note?: boolean; scheduleAt?: string } = {}) {
   await page.goto("/admin/wpisy/nowy");
-  await page.getByLabel("Tytuł").fill(title);
+  await page.getByLabel("Tytuł", { exact: true }).fill(title);
   if (opts.note) {
-    await page.getByLabel("Rodzaj").selectOption("notatka");
-    await page.getByLabel("Dziedzina").selectOption("prawo-rodzinne");
+    await page.getByLabel("Notatka prawna").check();
+    await page.getByLabel("Dziedzina prawa").selectOption("prawo-rodzinne");
   }
-  await page.getByLabel("Zajawka (do 200 znaków, w listach i w opisie dla wyszukiwarek)").fill(`Zajawka: ${title}`);
+  await page.getByLabel("Krótki opis").fill(`Zajawka: ${title}`);
   const body = page.getByRole("textbox", { name: "Treść wpisu" });
   await body.click();
   await page.keyboard.type("Pierwszy akapit wpisu.");
-  if (opts.scheduleAt) await page.getByLabel("Data publikacji").fill(opts.scheduleAt);
+  if (opts.scheduleAt) await page.getByLabel("Data i godzina publikacji").fill(opts.scheduleAt);
   await page.getByRole("button", { name: intent }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Edycja wpisu" })).toBeVisible();
 }

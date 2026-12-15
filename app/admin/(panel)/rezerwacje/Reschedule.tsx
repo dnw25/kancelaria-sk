@@ -8,7 +8,7 @@ export function Reschedule({ id, options }: { id: string; options: { value: stri
   const [message, action, pending] = useActionState(rescheduleBooking, undefined);
   return (
     <form action={action} className="flex flex-col gap-2">
-      <label htmlFor="starts_at" className="text-sm text-text-3">Zmień termin (klient dostanie e-mail)</label>
+      <label htmlFor="starts_at" className="text-sm text-text-3">Zmień termin (klient dostanie e-mail i SMS)</label>
       <div className="flex flex-wrap gap-2">
         <input type="hidden" name="id" value={id} />
         <select id="starts_at" name="starts_at" className={input} required>

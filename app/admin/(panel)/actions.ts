@@ -73,7 +73,7 @@ export async function rescheduleBooking(_: string | undefined, form: FormData): 
   await sendConfirmedEmail({ ...b, ...patch }, type, true);
   await sendClientSms({ ...b, ...patch }, type, true);
   refresh();
-  return "Termin zmieniony. Klient otrzymał e-mail.";
+  return "Termin zmieniony. Klient dostał e-mail i SMS.";
 }
 
 // Availability

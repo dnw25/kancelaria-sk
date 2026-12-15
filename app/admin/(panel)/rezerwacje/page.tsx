@@ -44,7 +44,7 @@ async function Detail({ b, type }: { b: Booking; type: ConsultationType }) {
       </dl>
       <div className="mb-6 flex flex-wrap gap-2">
         {b.status === "pending" && (
-          <form action={confirmBooking}><input type="hidden" name="id" value={b.id} /><button className={okBtn}>Potwierdź</button></form>
+          <form action={confirmBooking} className="flex items-center gap-2"><input type="hidden" name="id" value={b.id} /><button className={okBtn}>Potwierdź</button><span className="text-sm text-text-3">Klient dostanie e-mail i SMS.</span></form>
         )}
         {(b.status === "pending" || b.status === "confirmed") && !past && (
           <details className="group">
