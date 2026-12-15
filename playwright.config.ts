@@ -18,6 +18,7 @@ export default defineConfig({
       USE_MEMORY_DB: "1",
       EMAIL_OUTBOX_DIR: "test-results/outbox",
       ADMIN_EMAIL: "adwokat@example.com",
+      ADWOKAT_PHONE: "601697802",
       ADMIN_PASSWORD: "test-haslo-123",
       ADMIN_TOTP_SECRET: "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
       ADMIN_SESSION_SECRET: "test-session-secret",

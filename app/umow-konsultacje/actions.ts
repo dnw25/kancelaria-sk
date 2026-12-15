@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { hashToken, newToken, sendRequestEmails, slotsFor } from "@/lib/booking";
+import { hashToken, newToken, sendAdwokatSms, sendRequestEmails, slotsFor } from "@/lib/booking";
 import { db } from "@/lib/db";
 import { areas } from "@/content/areas";
 
@@ -73,6 +73,7 @@ export async function submitBooking(_: SubmitState, form: FormData): Promise<Sub
   if (result === "taken") return { taken: true, error: "Ten termin został właśnie zajęty. Wybierz inny." };
 
   await sendRequestEmails(booking, type, token);
+  await sendAdwokatSms({ ...booking, id: result.id }, type);
   done(booking.starts_at, type.slug);
   return {};
 }
