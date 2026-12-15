@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 const OUTBOX = "test-results/outbox";
 const outbox = () => {
   try {
-    return readdirSync(OUTBOX).map((f) => JSON.parse(readFileSync(`${OUTBOX}/${f}`, "utf8")) as { to: string; subject: string; text: string });
+    return readdirSync(OUTBOX).map((f) => JSON.parse(readFileSync(`${OUTBOX}/${f}`, "utf8")) as { to: string; subject?: string; text?: string; message?: string });
   } catch {
     return [];
   }
@@ -54,13 +54,16 @@ test("a client books a slot end to end", async ({ page }) => {
 
   const mails = outbox();
   const toClient = mails.find((m) => m.to === "anna@example.com");
-  const toAdwokat = mails.find((m) => m.subject.startsWith("Nowa prośba"));
+  const toAdwokat = mails.find((m) => m.subject?.startsWith("Nowa prośba"));
+  const sms = mails.find((m) => m.message);
   expect(toClient?.subject).toContain("Prośba o konsultację");
   expect(toAdwokat).toBeDefined();
+  expect(sms?.to).toBe("601697802");
+  expect(sms?.message).toMatch(/^Nowa prosba o konsultacje: \d\d\.\d\d\.\d{4} \d{1,2}:\d\d, w kancelarii\. Anna Kowalska\. Szczegoly: .*\/admin\/rezerwacje\?id=[\w-]+$/);
   // Professional secrecy: nothing beyond date, type and place.
   expect(toClient!.text).not.toContain("600 100 200");
 
-  const link = toClient!.text.match(/\/wizyta\/[\w-]+/)![0];
+  const link = toClient!.text!.match(/\/wizyta\/[\w-]+/)![0];
   await page.goto(link);
   await expect(page.getByText("Oczekuje na potwierdzenie przez adwokata.")).toBeVisible();
   await page.getByRole("button", { name: "Odwołaj wizytę" }).click();

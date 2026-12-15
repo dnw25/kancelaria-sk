@@ -2,7 +2,8 @@ import { createHash, randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
 import type { Booking, ConsultationType } from "@/lib/db/types";
 import { sendEmail } from "@/lib/email";
-import { formatSlot } from "@/lib/format";
+import { sendSms } from "@/lib/sms";
+import { formatDateShort, formatSlot, formatTime } from "@/lib/format";
 import { site } from "@/lib/site";
 import { freeSlots, type Slot } from "@/lib/slots";
 
@@ -52,6 +53,16 @@ export async function sendRequestEmails(b: Pick<Booking, "starts_at" | "email" |
     subject: `Nowa prośba o konsultację: ${when}`,
     text: [`${b.name} prosi o konsultację.`, `Rodzaj: ${type.name}`, `Termin: ${when}`, "", `Potwierdź lub odrzuć: ${site.url}/admin/pulpit`].join("\n"),
   });
+}
+
+/** Short text to the adwokat about a new request: date, type and name, plus a link to the booking in the panel. */
+export async function sendAdwokatSms(b: Pick<Booking, "id" | "starts_at" | "name">, type: ConsultationType) {
+  const to = process.env.ADWOKAT_PHONE;
+  if (!to) return;
+  const d = new Date(b.starts_at);
+  const text = `Nowa prosba o konsultacje: ${formatDateShort(d)} ${formatTime(d)}, ${type.mode === "office" ? "w kancelarii" : "telefonicznie"}. ${b.name}. Szczegoly: ${site.url}/admin/rezerwacje?id=${b.id}`;
+  // A failed text must not lose the booking: the e-mail has already gone out.
+  await sendSms(to, text).catch((e) => console.error("SMS to adwokat failed:", e));
 }
 
 /** Clients may cancel online until 24 h before the consultation; later they phone. */
