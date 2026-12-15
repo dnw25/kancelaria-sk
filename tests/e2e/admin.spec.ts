@@ -4,7 +4,7 @@ import { totp } from "../../lib/totp";
 
 const OUTBOX = "test-results/outbox";
 const outbox = () =>
-  readdirSync(OUTBOX).map((f) => JSON.parse(readFileSync(`${OUTBOX}/${f}`, "utf8")) as { to: string; subject: string; text: string; attachments?: { filename: string; content: string }[] });
+  readdirSync(OUTBOX).map((f) => JSON.parse(readFileSync(`${OUTBOX}/${f}`, "utf8")) as { to: string; subject: string; text: string; message?: string; attachments?: { filename: string; content: string }[] });
 
 async function login(page: Page) {
   await page.goto("/admin/logowanie");
@@ -64,6 +64,8 @@ test("the adwokat confirms a pending booking and the client gets an e-mail with 
   const mail = outbox().find((m) => m.to === "tomasz@example.com" && m.subject.startsWith("Potwierdzenie"));
   expect(mail).toBeDefined();
   expect(mail!.attachments?.[0].filename).toBe("konsultacja.ics");
+  const sms = outbox().find((m) => m.to === "601 222 333" && m.message?.startsWith("Potwierdzamy konsultacje"));
+  expect(sms?.message).toContain("ul. Zduńska 31 A");
   expect(mail!.attachments?.[0].content).toContain("BEGIN:VEVENT");
 });
 

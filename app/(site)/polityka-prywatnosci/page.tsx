@@ -26,8 +26,8 @@ export default function PolitykaPrywatnosci() {
           </p>
           <h2>Odbiorcy danych</h2>
           <p>
-            Dane przetwarzają w naszym imieniu dostawcy usług technicznych: hosting strony (Vercel), baza danych (Supabase)
-            oraz dostawca poczty e-mail. Dane są przechowywane na serwerach w Unii Europejskiej.
+            Dane przetwarzają w naszym imieniu dostawcy usług technicznych: hosting strony (Railway), baza danych (Supabase),
+            dostawca poczty e-mail oraz operator SMS (SerwerSMS.pl), przez którego wysyłamy potwierdzenie terminu. Dane są przechowywane na serwerach w Unii Europejskiej.
           </p>
           <h2>Jak długo przechowujemy dane</h2>
           <ul>

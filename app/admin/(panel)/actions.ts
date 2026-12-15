@@ -3,7 +3,7 @@
 import { refresh as rerender } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { sendConfirmedEmail, sendDeclinedEmail, slotsFor } from "@/lib/booking";
+import { sendClientSms, sendConfirmedEmail, sendDeclinedEmail, slotsFor } from "@/lib/booking";
 import { db } from "@/lib/db";
 import type { BookingStatus, PostStatus } from "@/lib/db/types";
 import { slugify } from "@/lib/editor";
@@ -29,6 +29,7 @@ export async function confirmBooking(form: FormData) {
   await db().updateBooking(b.id, { status: "confirmed" });
   await db().audit(admin.id, "confirm", "booking", b.id);
   await sendConfirmedEmail({ ...b, status: "confirmed" }, type);
+  await sendClientSms(b, type);
   refresh();
 }
 
@@ -70,6 +71,7 @@ export async function rescheduleBooking(_: string | undefined, form: FormData): 
   if ((await db().updateBooking(b.id, patch)) === "taken") return "Ten termin nie jest już wolny.";
   await db().audit(admin.id, "reschedule", "booking", b.id);
   await sendConfirmedEmail({ ...b, ...patch }, type, true);
+  await sendClientSms({ ...b, ...patch }, type, true);
   refresh();
   return "Termin zmieniony. Klient otrzymał e-mail.";
 }
