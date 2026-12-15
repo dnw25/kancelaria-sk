@@ -74,6 +74,17 @@ export async function sendAdwokatSms(b: Pick<Booking, "starts_at" | "name">, typ
   await sendSms(to, adwokatSmsText(b, type)).catch((e) => console.error("SMS to adwokat failed:", e));
 }
 
+/** Confirmation for the client after the adwokat approves (or moves) the consultation: date, place, whom to call. */
+export function clientSmsText(b: Pick<Booking, "starts_at">, type: ConsultationType, rescheduled = false): string {
+  const d = new Date(b.starts_at);
+  const where = type.mode === "office" ? `${site.street}, ${site.city}` : "telefonicznie, adwokat zadzwoni";
+  return `${rescheduled ? "Nowy termin konsultacji" : "Potwierdzamy konsultacje"}: ${formatDateShort(d).slice(0, 5)} ${formatTime(d)}, ${where}. ${site.person}. W razie zmian prosimy o telefon: ${site.phone}`;
+}
+
+export async function sendClientSms(b: Pick<Booking, "starts_at" | "phone">, type: ConsultationType, rescheduled = false) {
+  await sendSms(b.phone, clientSmsText(b, type, rescheduled)).catch((e) => console.error("SMS to client failed:", e));
+}
+
 /** Clients may cancel online until 24 h before the consultation; later they phone. */
 export function canCancelOnline(b: Pick<Booking, "status" | "starts_at">, now = new Date()): boolean {
   return (b.status === "pending" || b.status === "confirmed") && Date.parse(b.starts_at) - now.getTime() >= 24 * 3600_000;
