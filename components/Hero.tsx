@@ -1,3 +1,4 @@
+import { telHref } from "@/lib/format";
 import { site } from "@/lib/site";
 import { ChevronDown } from "./icons";
 import { SiteHeader } from "./SiteHeader";
@@ -13,9 +14,15 @@ export function Hero({ nextId }: { nextId: string }) {
         <h1 className="font-wordmark text-[32px] leading-tight tracking-[.06em] md:text-[46px]">{site.firm}</h1>
         <p className="font-wordmark text-[19px] tracking-[.06em] text-on-green md:text-2xl">{site.person} · Łowicz</p>
       </div>
-      <a href={`#${nextId}`} aria-label="Przewiń w dół" className="mb-16 self-center p-2 text-white hover:text-green-bar md:mb-18">
-        <ChevronDown />
-      </a>
+      <div className="mb-16 grid grid-cols-[1fr_auto_1fr] items-center px-4 md:mb-18 md:px-8">
+        <span />
+        <a href={`#${nextId}`} aria-label="Przewiń w dół" className="p-2 text-white hover:text-green-bar">
+          <ChevronDown />
+        </a>
+        <a href={telHref(site.phone)} className="justify-self-end text-base tracking-[.04em] text-white hover:text-green-bar">
+          {site.phone}
+        </a>
+      </div>
     </header>
   );
 }
