@@ -7,7 +7,11 @@ import { LabelBar } from "./ui";
 export async function LatestPosts({ area, label, limit = 3 }: { area?: string; label: string; limit?: number }) {
   await connection();
   if (!hasDb()) return null;
-  const { posts } = await db().publishedPosts({ type: area ? "notatka" : undefined, area, limit });
+  // A decoration on other pages: if the database fails, leave it out rather than break the page.
+  const posts = await db()
+    .publishedPosts({ type: area ? "notatka" : undefined, area, limit })
+    .then((r) => r.posts)
+    .catch((e) => (console.error("LatestPosts:", e), []));
   if (!posts.length) return null;
   return (
     <section>

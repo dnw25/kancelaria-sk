@@ -37,6 +37,10 @@ async function bookAsClient(page: Page, email: string) {
 test("the panel requires a login", async ({ page }) => {
   await page.goto("/admin/pulpit");
   await expect(page).toHaveURL(/\/admin\/logowanie/);
+  // Redirected before rendering: no glimpse of the panel.
+  const res = await page.request.get("/admin/rezerwacje", { maxRedirects: 0 });
+  expect(res.status()).toBe(307);
+  expect(await res.text()).not.toContain("Wyloguj");
 });
 
 test("a wrong TOTP code is rejected", async ({ page }) => {
