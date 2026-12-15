@@ -226,7 +226,7 @@ export async function savePostAction(_: PostState, form: FormData): Promise<Post
     status,
     published_at,
   });
-  if (result === "slug-taken") return { error: "Wpis o takim adresie już istnieje. Zmień adres (slug)." };
+  if (result === "slug-taken") return { error: "Wpis o takim adresie już istnieje. Zmień adres wpisu." };
   refresh();
   if (!id) redirect(`/admin/wpisy/${result.id}`);
   return { saved: status === "published" ? "Opublikowano." : status === "scheduled" ? "Zaplanowano." : "Zapisano szkic." };

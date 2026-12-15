@@ -49,7 +49,7 @@ async function code(state: LoginState, value: string): Promise<LoginState> {
   if (!isAdmin) {
     console.error("Admin login refused: account is not in public.admins", rpcError ?? "");
     await sb.auth.signOut();
-    return { step: "password", error: "To konto nie ma dostępu do panelu. Sprawdź, czy jest dodane do listy administratorów (tabela admins)." };
+    return { step: "password", error: "To konto nie ma dostępu do panelu." };
   }
   redirect("/admin/pulpit");
 }

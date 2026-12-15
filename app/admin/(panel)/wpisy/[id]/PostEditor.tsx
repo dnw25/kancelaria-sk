@@ -184,7 +184,7 @@ export function PostEditor({ post }: { post: Post | null }) {
 
       {hints.length > 0 && (
         <p role="status" className="bg-tint-1 px-4 py-3 text-sm">
-          Sprawdź sformułowania: {hints.map((h) => `„${h}…”`).join(", ")}. Zasady etyki adwokackiej nie pozwalają obiecywać wyników ani porównywać się z innymi. To tylko podpowiedź.
+          Sprawdź sformułowania: {hints.map((h) => `„${h}…”`).join(", ")}. Zasady etyki adwokackiej nie pozwalają obiecywać wyników ani porównywać się z innymi.
         </p>
       )}
       {state.error && <p role="alert" className="text-error">{state.error}</p>}
@@ -194,7 +194,6 @@ export function PostEditor({ post }: { post: Post | null }) {
         <div className="flex flex-wrap items-center gap-3">
           <button name="intent" value="draft" className={plainBtn} disabled={pending}>Zapisz szkic</button>
           <button name="intent" value="publish" className={okBtn} disabled={pending}>Opublikuj</button>
-          <span className={hint}>Szkic nie jest widoczny na stronie.</span>
         </div>
         <div className="flex flex-wrap items-end gap-3 border-t border-rule pt-5">
           <label className={`${field} text-sm`}>
@@ -202,7 +201,6 @@ export function PostEditor({ post }: { post: Post | null }) {
             <input type="datetime-local" name="schedule_at" className={input} />
           </label>
           <button name="intent" value="schedule" className={plainBtn} disabled={pending}>Zaplanuj</button>
-          <span className={`${hint} self-center`}>Wpis pojawi się na stronie sam o tej godzinie.</span>
         </div>
       </section>
     </form>
