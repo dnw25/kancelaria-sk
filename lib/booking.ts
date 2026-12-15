@@ -55,14 +55,23 @@ export async function sendRequestEmails(b: Pick<Booking, "starts_at" | "email" |
   });
 }
 
-/** Short text to the adwokat about a new request: date, type and name, plus a link to the booking in the panel. */
-export async function sendAdwokatSms(b: Pick<Booking, "id" | "starts_at" | "name">, type: ConsultationType) {
+/** One plain SMS part: SerwerSMS ECO+ refuses anything over 160 characters (error 3102). */
+const SMS_MAX = 160;
+
+/** Date, time, place and name, plus the panel link; the name is shortened so the text always fits one part. */
+export function adwokatSmsText(b: Pick<Booking, "starts_at" | "name">, type: ConsultationType): string {
+  const d = new Date(b.starts_at);
+  const head = `Nowa prosba o konsultacje: ${formatDateShort(d).slice(0, 5)} ${formatTime(d)}, ${type.mode === "office" ? "w kancelarii" : "telefonicznie"}. `;
+  const tail = `. Panel: ${site.url}/admin`;
+  return head + b.name.slice(0, Math.max(0, SMS_MAX - head.length - tail.length)) + tail;
+}
+
+/** Short text to the adwokat about a new request. */
+export async function sendAdwokatSms(b: Pick<Booking, "starts_at" | "name">, type: ConsultationType) {
   const to = process.env.ADWOKAT_PHONE;
   if (!to) return console.info("[SMS not sent: no ADWOKAT_PHONE]");
-  const d = new Date(b.starts_at);
-  const text = `Nowa prosba o konsultacje: ${formatDateShort(d)} ${formatTime(d)}, ${type.mode === "office" ? "w kancelarii" : "telefonicznie"}. ${b.name.slice(0, 40)}. Szczegoly: ${site.url}/admin/rezerwacje?id=${b.id}`;
   // A failed text must not lose the booking: the e-mail has already gone out.
-  await sendSms(to, text).catch((e) => console.error("SMS to adwokat failed:", e));
+  await sendSms(to, adwokatSmsText(b, type)).catch((e) => console.error("SMS to adwokat failed:", e));
 }
 
 /** Clients may cancel online until 24 h before the consultation; later they phone. */

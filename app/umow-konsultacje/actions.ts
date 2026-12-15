@@ -73,7 +73,7 @@ export async function submitBooking(_: SubmitState, form: FormData): Promise<Sub
   if (result === "taken") return { taken: true, error: "Ten termin został właśnie zajęty. Wybierz inny." };
 
   await sendRequestEmails(booking, type, token);
-  await sendAdwokatSms({ ...booking, id: result.id }, type);
+  await sendAdwokatSms(booking, type);
   done(booking.starts_at, type.slug);
   return {};
 }

@@ -59,7 +59,7 @@ test("a client books a slot end to end", async ({ page }) => {
   expect(toClient?.subject).toContain("Prośba o konsultację");
   expect(toAdwokat).toBeDefined();
   expect(sms?.to).toBe("601697802");
-  expect(sms?.message).toMatch(/^Nowa prosba o konsultacje: \d\d\.\d\d\.\d{4} \d{1,2}:\d\d, w kancelarii\. Anna Kowalska\. Szczegoly: .*\/admin\/rezerwacje\?id=[\w-]+$/);
+  expect(sms?.message).toMatch(/^Nowa prosba o konsultacje: \d\d\.\d\d \d{1,2}:\d\d, w kancelarii\. Anna Kowalska\. Panel: .*\/admin$/);
   // Professional secrecy: nothing beyond date, type and place.
   expect(toClient!.text).not.toContain("600 100 200");
 
