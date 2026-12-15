@@ -6,6 +6,7 @@ import { useActionState, useMemo, useState } from "react";
 import { Button, Field } from "@/components/ui";
 import { areas } from "@/content/areas";
 import { formatSlot, formatTime } from "@/lib/format";
+import type { Contact } from "@/lib/contact";
 import { site } from "@/lib/site";
 import { submitBooking, type SubmitState } from "./actions";
 import { Calendar } from "./Calendar";
@@ -22,7 +23,7 @@ const dayTitle = (date: string) =>
  * Four-step booking. The step, type, area and chosen time live in the URL (so the back button works);
  * personal details stay in component state and never go into the URL.
  */
-export function BookingFlow({ types }: { types: TypeWithSlots[] }) {
+export function BookingFlow({ types, contact: c }: { types: TypeWithSlots[]; contact: Contact }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -90,7 +91,7 @@ export function BookingFlow({ types }: { types: TypeWithSlots[] }) {
                   <input type="radio" name="rodzaj" value={t.slug} checked={type?.slug === t.slug} onChange={() => go({ rodzaj: t.slug, termin: null })} className="sr-only" />
                   <span className="font-serif text-[26px]">{t.mode === "office" ? "W kancelarii" : "Telefonicznie"}</span>
                   <span className="text-[15px] text-text-3">
-                    {t.mode === "office" ? `${site.street}, Łowicz · do ${t.durationMin} min` : `Adwokat zadzwoni o ustalonej godzinie · do ${t.durationMin} min`}
+                    {t.mode === "office" ? `${c.street}, Łowicz · do ${t.durationMin} min` : `Adwokat zadzwoni o ustalonej godzinie · do ${t.durationMin} min`}
                   </span>
                 </label>
               ))}
@@ -123,7 +124,7 @@ export function BookingFlow({ types }: { types: TypeWithSlots[] }) {
           {state.taken && <p role="alert" className="mb-6 text-error">{state.error}</p>}
           {type.slots.length === 0 ? (
             <p className="text-lg">
-              Brak wolnych terminów w najbliższych tygodniach. Zadzwoń: <a href={`tel:+48${site.phone.replace(/\s/g, "")}`}>{site.phone}</a>.
+              Brak wolnych terminów w najbliższych tygodniach. Zadzwoń: <a href={`tel:+48${c.phone.replace(/\s/g, "")}`}>{c.phone}</a>.
             </p>
           ) : (
             <div className="flex flex-wrap gap-14">
@@ -228,7 +229,7 @@ export function BookingFlow({ types }: { types: TypeWithSlots[] }) {
             {[
               { k: "Rodzaj", v: type.name, edit: "1" },
               { k: "Termin", v: formatSlot(new Date(termin)), edit: "2" },
-              { k: "Miejsce", v: type.mode === "office" ? `${site.street}, ${site.city}` : `Telefonicznie, ${details.phone}`, edit: type.mode === "office" ? "1" : "3" },
+              { k: "Miejsce", v: type.mode === "office" ? `${c.street}, ${c.city}` : `Telefonicznie, ${details.phone}`, edit: type.mode === "office" ? "1" : "3" },
               { k: "Dane", v: `${details.name} · ${details.email}`, edit: "3" },
             ].map((r) => (
               <div key={r.k} className="grid grid-cols-[110px_minmax(0,1fr)_auto] gap-4 border-t border-rule py-4.5 sm:grid-cols-[180px_minmax(0,1fr)_auto]">

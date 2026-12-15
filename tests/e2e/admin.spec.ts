@@ -137,3 +137,19 @@ test("published, draft and scheduled posts show or hide correctly", async ({ pag
   await page.goto("/aktualnosci/szkic-niewidoczny");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nie znaleziono strony");
 });
+
+test("contact details edited in the panel show on the site", async ({ page }) => {
+  await login(page);
+  await page.goto("/admin/ustawienia");
+  await page.getByLabel("Godziny pracy").fill("pn–pt 10:00–17:00");
+  await page.getByRole("button", { name: "Zapisz" }).click();
+  await expect(page.getByRole("status")).toHaveText("Zapisano.");
+  await page.goto("/kontakt");
+  await expect(page.locator("main")).toContainText("pn–pt 10:00–17:00");
+  await expect(page.locator("footer")).toContainText("pn–pt 10:00–17:00");
+  // Put the default back so other tests see the usual hours.
+  await page.goto("/admin/ustawienia");
+  await page.getByLabel("Godziny pracy").fill("pn–pt 9:30–18:00");
+  await page.getByRole("button", { name: "Zapisz" }).click();
+  await expect(page.getByRole("status")).toHaveText("Zapisano.");
+});

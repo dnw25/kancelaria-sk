@@ -1,16 +1,17 @@
 import type { Rule } from "@/lib/slots";
-import type { Booking, ConsultationType, Post, Settings, Store, StoredException } from "./types";
+import type { Booking, ConsultationType, Contact, Post, Settings, Store, StoredException } from "./types";
 
 // In-memory stand-in for local development and e2e tests before Supabase is set up.
 // Mirrors the seed and the rules in supabase/migrations (no overlapping active bookings, unique post slugs).
 
-type Mem = { bookings: Booking[]; rules: Rule[]; exceptions: StoredException[]; settings: Settings; posts: Post[]; nextId: number };
+type Mem = { bookings: Booking[]; rules: Rule[]; exceptions: StoredException[]; settings: Settings; contact: Partial<Contact>; posts: Post[]; nextId: number };
 const g = globalThis as unknown as { __kancelariaMem?: Mem };
 const mem = (g.__kancelariaMem ??= {
   bookings: [],
   rules: [1, 2, 3, 4, 5].map((weekday) => ({ weekday, start_time: "09:30", end_time: "18:00" })),
   exceptions: [],
   settings: { min_notice_hours: 24, max_weeks_ahead: 8, pending_expiry_hours: 48 },
+  contact: {},
   posts: [],
   nextId: 1,
 });
@@ -92,6 +93,12 @@ export function memoryStore(): Store {
     },
     async updateSettings(s) {
       mem.settings = s;
+    },
+    async contact() {
+      return mem.contact;
+    },
+    async updateContact(c) {
+      mem.contact = c;
     },
     async publishedPosts({ type, area, limit = 10, offset = 0 }) {
       const all = mem.posts.filter((p) => isPublic(p) && (!type || p.type === type) && (!area || p.area === area)).sort(byDateDesc);

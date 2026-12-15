@@ -22,7 +22,8 @@ for (const path of pages) {
 test("unknown practice area shows the not-found page", async ({ page }) => {
   await page.goto("/zakres-spraw/nie-ma");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nie znaleziono strony");
-  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
+  // Inside Suspense Next adds the noindex tag twice (head and stream); what matters is that it is there.
+  await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
   await expect(page.getByRole("contentinfo")).toHaveCount(1);
 });
 

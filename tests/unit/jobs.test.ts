@@ -17,6 +17,7 @@ const booking = (id: string, status: BookingStatus, starts_at: string, created_a
 // Only the methods the jobs use; filters match lib/db/memory.ts.
 const store = {
   settings: async () => ({ min_notice_hours: 24, max_weeks_ahead: 8, pending_expiry_hours: 48 }),
+  contact: async () => ({}),
   consultationTypes: async () => [{ id: 1, slug: "kancelaria", name: "W kancelarii, Łowicz", duration_min: 60, buffer_min: 15, mode: "office" }],
   listBookings: async ({ statuses, from, to }: { statuses?: BookingStatus[]; from?: Date; to?: Date }) =>
     rows.filter((b) => (!statuses || statuses.includes(b.status)) && (!from || Date.parse(b.starts_at) >= from.getTime()) && (!to || Date.parse(b.starts_at) < to.getTime())),

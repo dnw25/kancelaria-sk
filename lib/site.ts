@@ -7,7 +7,6 @@ export const site = {
   phone: "601 697 802",
   email: "kamilzbigniewskorski@gmail.com",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://kancelaria.lowicz.pl",
-  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Zdu%C5%84ska+31A%2C+99-400+%C5%81owicz",
   hours: "pn–pt 9:30–18:00",
   nip: "8341782982",
   regon: "364949452",

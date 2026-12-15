@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh as rerender } from "next/cache";
+import { refresh as rerender, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { sendClientSms, sendConfirmedEmail, sendDeclinedEmail, slotsFor } from "@/lib/booking";
@@ -152,6 +152,19 @@ export async function saveWindow(_: string | undefined, form: FormData): Promise
   if (!(min >= 0 && min <= 336 && weeks >= 1 && weeks <= 52)) return "Podaj poprawne wartości.";
   const s = await db().settings();
   await db().updateSettings({ ...s, min_notice_hours: min, max_weeks_ahead: weeks });
+  refresh();
+  return "Zapisano.";
+}
+
+// Contact details shown on the site and in messages.
+export async function saveContact(_: string | undefined, form: FormData): Promise<string> {
+  await requireAdmin();
+  const get = (k: string) => String(form.get(k) ?? "").trim().slice(0, 200);
+  const c = { street: get("street"), city: get("city"), phone: get("phone"), email: get("email"), hours: get("hours") };
+  if (Object.values(c).some((v) => !v)) return "Uzupełnij wszystkie pola.";
+  if (!/^\S+@\S+\.\S+$/.test(c.email)) return "Podaj poprawny adres e-mail.";
+  await db().updateContact(c);
+  updateTag("contact");
   refresh();
   return "Zapisano.";
 }

@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { getContact } from "@/lib/contact";
 import { site } from "@/lib/site";
 import { Menu } from "./Menu";
 import { ButtonLink } from "./ui";
 
 /** Header on the green band. On Start the hero carries the name, so the left side stays empty; elsewhere the wordmark. */
-export function SiteHeader({ variant }: { variant: "hero" | "page" }) {
+export async function SiteHeader({ variant }: { variant: "hero" | "page" }) {
+  const c = await getContact();
   return (
     <div className="flex items-center justify-between gap-6 px-4 py-3.5 md:px-8 md:py-6">
       {variant === "hero" ? (
@@ -19,7 +21,7 @@ export function SiteHeader({ variant }: { variant: "hero" | "page" }) {
         <span className="hidden md:block">
           <ButtonLink href="/umow-konsultacje" variant="outlineLight">Umów konsultację</ButtonLink>
         </span>
-        <Menu />
+        <Menu contact={c} />
       </div>
     </div>
   );

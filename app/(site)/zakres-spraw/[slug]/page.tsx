@@ -7,7 +7,7 @@ import { LatestPosts } from "@/components/LatestPosts";
 import { ButtonLink } from "@/components/ui";
 import { areas, getArea } from "@/content/areas";
 import { telHref } from "@/lib/format";
-import { site } from "@/lib/site";
+import { getContact } from "@/lib/contact";
 
 export function generateStaticParams() {
   return areas.map((a) => ({ slug: a.slug }));
@@ -18,9 +18,10 @@ export async function generateMetadata({ params }: PageProps<"/zakres-spraw/[slu
   return area ? { title: area.title, description: area.summary } : {};
 }
 
-export default async function AreaPage({ params }: PageProps<"/zakres-spraw/[slug]">) {
+async function Area({ params }: { params: PageProps<"/zakres-spraw/[slug]">["params"] }) {
   const area = getArea((await params).slug);
   if (!area) notFound();
+  const c = await getContact();
   return (
     <>
       <PageHead title={area.title} crumbs={[{ href: "/", label: "Start" }, { href: "/zakres-spraw", label: "Zakres spraw" }]} />
@@ -49,8 +50,8 @@ export default async function AreaPage({ params }: PageProps<"/zakres-spraw/[slu
           <p className="mb-7 text-[17px] leading-relaxed text-text-2">W kancelarii w Łowiczu lub telefonicznie. Konsultacje są płatne.</p>
           <ButtonLink href="/umow-konsultacje" className="w-full">Wybierz termin</ButtonLink>
           <p className="mt-7 mb-1 text-[15px] text-text-3">Telefon</p>
-          <a href={telHref(site.phone)} className="font-serif text-[26px] text-ink">{site.phone}</a>
-          <p className="mt-1 mb-12 text-[15px] text-text-3">{site.hours}</p>
+          <a href={telHref(c.phone)} className="font-serif text-[26px] text-ink">{c.phone}</a>
+          <p className="mt-1 mb-12 text-[15px] text-text-3">{c.hours}</p>
           <h2 className="mb-3 text-[15px] text-text-3">Inne dziedziny</h2>
           <nav aria-label="Inne dziedziny" className="flex flex-col gap-2.5 text-lg">
             {areas.filter((a) => a.slug !== area.slug).map((a) => (
@@ -63,5 +64,14 @@ export default async function AreaPage({ params }: PageProps<"/zakres-spraw/[slu
         <LatestPosts area={area.slug} label={`Notatki: ${area.short.toLowerCase()}`} limit={4} />
       </Suspense>
     </>
+  );
+}
+
+// Inside Suspense so that refreshing the contact details can re-render the page for any address, as on /aktualnosci/[slug].
+export default function AreaPage(props: PageProps<"/zakres-spraw/[slug]">) {
+  return (
+    <Suspense>
+      <Area params={props.params} />
+    </Suspense>
   );
 }

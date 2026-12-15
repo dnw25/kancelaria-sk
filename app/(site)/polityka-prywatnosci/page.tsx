@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { PageHead } from "@/components/Hero";
 import { Prose } from "@/components/Prose";
+import { getContact } from "@/lib/contact";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Polityka prywatności" };
 
 // Draft based on docs/design-spec.md §11. The adwokat, as the data controller, must approve it before launch.
-export default function PolitykaPrywatnosci() {
+export default async function PolitykaPrywatnosci() {
+  const c = await getContact();
   return (
     <>
       <PageHead title="Polityka prywatności" crumbs={[{ href: "/", label: "Start" }]} />
@@ -14,8 +16,8 @@ export default function PolitykaPrywatnosci() {
         <Prose>
           <h2>Administrator danych</h2>
           <p>
-            Administratorem danych osobowych jest Kamil Skórski, prowadzący {site.name}, {site.street}, {site.city},
-            tel. {site.phone}, e-mail {site.email}.
+            Administratorem danych osobowych jest Kamil Skórski, prowadzący {site.name}, {c.street}, {c.city},
+            tel. {c.phone}, e-mail {c.email}.
           </p>
           <h2>Jakie dane zbieramy i w jakim celu</h2>
           <p>

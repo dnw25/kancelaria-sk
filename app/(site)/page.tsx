@@ -4,11 +4,13 @@ import { Hero } from "@/components/Hero";
 import { JsonLd, organizationLd } from "@/components/JsonLd";
 import { LatestPosts } from "@/components/LatestPosts";
 import { LabelBar, UpperLink } from "@/components/ui";
+import { getContact } from "@/lib/contact";
 
-export default function Start() {
+export default async function Start() {
+  const c = await getContact();
   return (
     <>
-      <JsonLd data={organizationLd} />
+      <JsonLd data={organizationLd(c)} />
       <Hero nextId="tresc" />
       <main id="tresc">
         <LabelBar label="Zakres spraw" href="/zakres-spraw" linkLabel="Zobacz wszystkie" />

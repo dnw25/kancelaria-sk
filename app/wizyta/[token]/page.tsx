@@ -7,6 +7,7 @@ import { Button, UpperLink } from "@/components/ui";
 import { canCancelOnline, hashToken } from "@/lib/booking";
 import { db } from "@/lib/db";
 import { formatSlot, telHref } from "@/lib/format";
+import { getContact } from "@/lib/contact";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Twoja wizyta", robots: { index: false } };
@@ -33,12 +34,13 @@ async function cancel(form: FormData) {
 async function Visit({ params }: { params: PageProps<"/wizyta/[token]">["params"] }) {
   const { token } = await params;
   await connection();
+  const c = await getContact();
   const b = await db().bookingByTokenHash(hashToken(token));
   if (!b) {
     return (
       <>
         <h1 className="mb-4 font-serif text-[34px] md:text-[44px]">Nie znaleziono wizyty</h1>
-        <p className="text-lg text-text-2">Link jest nieprawidłowy. W razie pytań zadzwoń: <a href={telHref(site.phone)}>{site.phone}</a>.</p>
+        <p className="text-lg text-text-2">Link jest nieprawidłowy. W razie pytań zadzwoń: <a href={telHref(c.phone)}>{c.phone}</a>.</p>
       </>
     );
   }
@@ -56,7 +58,7 @@ async function Visit({ params }: { params: PageProps<"/wizyta/[token]">["params"
         {type?.mode === "office" && (
           <>
             <dt>Miejsce</dt>
-            <dd>{site.street}, {site.city}</dd>
+            <dd>{c.street}, {c.city}</dd>
           </>
         )}
         <dt>Status</dt>
@@ -69,7 +71,7 @@ async function Visit({ params }: { params: PageProps<"/wizyta/[token]">["params"
         </form>
       )}
       {active && !canCancel && (
-        <p className="text-lg">Do konsultacji zostało mniej niż 24 godziny. Aby ją odwołać, zadzwoń: <a href={telHref(site.phone)}>{site.phone}</a>.</p>
+        <p className="text-lg">Do konsultacji zostało mniej niż 24 godziny. Aby ją odwołać, zadzwoń: <a href={telHref(c.phone)}>{c.phone}</a>.</p>
       )}
     </>
   );

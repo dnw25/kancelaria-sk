@@ -3,6 +3,7 @@ import { sendEmail } from "@/lib/email";
 import { formatSlot } from "@/lib/format";
 import { site } from "@/lib/site";
 import { place, signature } from "@/lib/booking";
+import { withDefaults } from "@/lib/contact";
 
 const HOUR = 3600_000;
 const DAY = 24 * HOUR;
@@ -12,6 +13,7 @@ export async function expirePending(store: Store, now: Date): Promise<number> {
   const { pending_expiry_hours } = await store.settings();
   const cutoff = now.getTime() - pending_expiry_hours * HOUR;
   const stale = (await store.listBookings({ statuses: ["pending"] })).filter((b) => Date.parse(b.created_at) <= cutoff);
+  const c = withDefaults(await store.contact());
   for (const b of stale) {
     await store.setBookingStatus(b.id, "expired");
     const when = formatSlot(new Date(b.starts_at));
@@ -22,9 +24,9 @@ export async function expirePending(store: Store, now: Date): Promise<number> {
         "Dzień dobry,",
         "",
         `prośba o konsultację w terminie ${when} nie została potwierdzona w ciągu ${pending_expiry_hours} godzin i wygasła. Termin jest ponownie wolny.`,
-        `Można wybrać nowy termin na stronie ${site.url}/umow-konsultacje lub zadzwonić: ${site.phone}.`,
+        `Można wybrać nowy termin na stronie ${site.url}/umow-konsultacje lub zadzwonić: ${c.phone}.`,
         "",
-        signature,
+        signature(c),
       ].join("\n"),
     });
   }
@@ -35,6 +37,7 @@ export async function expirePending(store: Store, now: Date): Promise<number> {
 export async function sendReminders(store: Store, now: Date): Promise<number> {
   const due = (await store.listBookings({ statuses: ["confirmed"], from: now, to: new Date(now.getTime() + DAY) })).filter((b) => !b.reminded_at);
   const types = await store.consultationTypes();
+  const c = withDefaults(await store.contact());
   for (const b of due) {
     const type = types.find((t) => t.id === b.type_id);
     if (!type) continue;
@@ -48,11 +51,11 @@ export async function sendReminders(store: Store, now: Date): Promise<number> {
         "przypominamy o konsultacji.",
         `Rodzaj: ${type.name}`,
         `Termin: ${when}`,
-        place(type),
+        place(type, c),
         "",
-        `Jeśli nie może Pan lub Pani przyjść, prosimy o telefon: ${site.phone}.`,
+        `Jeśli nie może Pan lub Pani przyjść, prosimy o telefon: ${c.phone}.`,
         "",
-        signature,
+        signature(c),
       ].join("\n"),
     });
     await store.updateBooking(b.id, { reminded_at: now.toISOString() });
