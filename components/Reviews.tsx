@@ -1,17 +1,27 @@
 import { getGoogleReviews } from "@/lib/reviews";
+import { site } from "@/lib/site";
 import { ReviewCarousel } from "./ReviewCarousel";
 import { Stars } from "./Stars";
 
-/** "Klienci o nas": the Google rating (automatic, refreshed daily) and Polish 4–5 star reviews. Hidden without the API key. */
+/** "Klienci o nas" on /opinie: the Google rating (automatic, refreshed daily) and Polish 4–5 star reviews. Hidden without the API key. */
 export async function Reviews({ showTexts }: { showTexts: boolean }) {
   const g = await getGoogleReviews();
-  if (!g) return null;
+  if (!g) {
+    return (
+      <p className="mx-auto max-w-page px-5 py-16 text-lg md:px-15 md:py-24">
+        Opinie o kancelarii można przeczytać w{" "}
+        <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.name)}`} target="_blank" rel="noopener" className="underline">
+          Google
+        </a>
+        .
+      </p>
+    );
+  }
   const score = g.rating.toLocaleString("pl-PL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const btn = "inline-flex min-h-12 items-center justify-center px-6 text-[15px] uppercase tracking-[.03em]";
   return (
     <section className="mx-auto max-w-page px-5 py-16 md:px-15 md:py-24">
       <div className="text-center">
-        <p className="mb-2 text-lg text-text-2">Opinie</p>
         <h2 className="font-serif text-[32px] font-semibold leading-tight text-green-dark md:text-[46px]">Klienci o nas</h2>
         <span aria-hidden className="mx-auto mt-6 block h-px w-24 bg-gold md:mt-8" />
       </div>
