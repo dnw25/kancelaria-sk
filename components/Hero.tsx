@@ -5,24 +5,25 @@ import { SiteHeader } from "./SiteHeader";
 
 const lines = "bg-green-deep bg-[linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] bg-size-[98px_100%] md:bg-size-[240px_100%]";
 
-/** Full-screen green field with the centred small-caps wordmark (Start only). */
+/** Full-screen green field (Start only): the Adwokatura Polska sign, the small-caps wordmark and the phone, centred. */
 export function Hero({ nextId }: { nextId: string }) {
   return (
     <header className={`on-green flex h-[80dvh] min-h-120 flex-col text-white md:h-dvh md:max-h-215 ${lines}`}>
       <SiteHeader variant="hero" />
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-5 text-center md:gap-4.5">
+      <div className="flex flex-1 flex-col items-center justify-center px-5 text-center">
+        {site.adwokaturaLogo && (
+          // eslint-disable-next-line @next/next/no-img-element -- a small SVG, used unchanged as the sign's rules require
+          <img src={site.adwokaturaLogo} alt="Adwokatura Polska" className="mb-8 h-24 w-auto md:mb-10 md:h-32" />
+        )}
         <h1 className="font-wordmark text-[32px] leading-tight tracking-[.06em] md:text-[46px]">{site.firm}</h1>
-        <p className="font-wordmark text-[19px] tracking-[.06em] text-on-green md:text-2xl">{site.person} · Łowicz</p>
-      </div>
-      <div className="mb-16 grid grid-cols-[1fr_auto_1fr] items-center px-4 md:mb-18 md:px-8">
-        <span />
-        <a href={`#${nextId}`} aria-label="Przewiń w dół" className="p-2 text-white hover:text-green-bar">
-          <ChevronDown />
-        </a>
-        <a href={telHref(site.phone)} className="justify-self-end text-base tracking-[.04em] text-white hover:text-green-bar">
+        <p className="mt-3 font-wordmark text-[19px] tracking-[.06em] text-on-green md:mt-4 md:text-2xl">{site.person} · Łowicz</p>
+        <a href={telHref(site.phone)} className="mt-2 font-wordmark text-[19px] tracking-[.06em] text-on-green hover:text-white md:text-2xl">
           {site.phone}
         </a>
       </div>
+      <a href={`#${nextId}`} aria-label="Przewiń w dół" className="mb-16 self-center p-2 text-white hover:text-green-bar md:mb-18">
+        <ChevronDown />
+      </a>
     </header>
   );
 }

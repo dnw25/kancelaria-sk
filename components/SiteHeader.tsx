@@ -3,17 +3,12 @@ import { site } from "@/lib/site";
 import { Menu } from "./Menu";
 import { ButtonLink } from "./ui";
 
-/** Header on the green band. On Start it shows the Adwokatura Polska sign; elsewhere the wordmark. */
+/** Header on the green band. On Start the hero carries the name, so the left side stays empty; elsewhere the wordmark. */
 export function SiteHeader({ variant }: { variant: "hero" | "page" }) {
   return (
     <div className="flex items-center justify-between gap-6 px-4 py-3.5 md:px-8 md:py-6">
       {variant === "hero" ? (
-        <div>
-          {site.adwokaturaLogo && (
-            // eslint-disable-next-line @next/next/no-img-element -- a small SVG, used unchanged as the sign's rules require
-            <img src={site.adwokaturaLogo} alt="Adwokatura Polska" className="h-18 w-auto md:h-24" />
-          )}
-        </div>
+        <span />
       ) : (
         <Link href="/" className="font-wordmark text-lg tracking-[.06em] text-white hover:text-green-bar md:text-[22px]">
           <span className="hidden md:inline">{site.firm} · </span>
