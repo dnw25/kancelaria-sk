@@ -2,30 +2,41 @@ import { getGoogleReviews } from "@/lib/reviews";
 import { ReviewCarousel } from "./ReviewCarousel";
 import { Stars } from "./Stars";
 
-/** "1 opinia", "3 opinie", "35 opinii". */
-export const opinions = (n: number) =>
-  n === 1 ? "1 opinia" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? `${n} opinie` : `${n} opinii`;
-
 /** "Klienci o nas": the Google rating (automatic, refreshed daily) and Polish 4–5 star reviews. Hidden without the API key. */
 export async function Reviews({ showTexts }: { showTexts: boolean }) {
   const g = await getGoogleReviews();
   if (!g) return null;
+  const score = g.rating.toLocaleString("pl-PL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const btn = "inline-flex min-h-12 items-center justify-center px-6 text-[15px] uppercase tracking-[.03em]";
   return (
-    <section className="mx-auto max-w-page px-5 py-16 text-center md:px-15 md:py-24">
-      <p className="mb-2 text-lg text-text-2">Opinie</p>
-      <h2 className="font-serif text-[32px] font-semibold leading-tight text-green-dark md:text-[46px]">Klienci o nas</h2>
-      <span aria-hidden className="mx-auto mt-6 block h-px w-24 bg-gold md:mt-8" />
-      <p className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-lg">
-        <span className="font-semibold">{g.rating.toLocaleString("pl-PL", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
-        <Stars rating={g.rating} />
-        <span className="text-text-2">{opinions(g.count)} w Google</span>
-      </p>
+    <section className="mx-auto max-w-page px-5 py-16 md:px-15 md:py-24">
+      <div className="text-center">
+        <p className="mb-2 text-lg text-text-2">Opinie</p>
+        <h2 className="font-serif text-[32px] font-semibold leading-tight text-green-dark md:text-[46px]">Klienci o nas</h2>
+        <span aria-hidden className="mx-auto mt-6 block h-px w-24 bg-gold md:mt-8" />
+      </div>
+      <div className="mx-auto mt-12 grid max-w-215 items-center gap-8 rounded-lg border border-rule bg-tint-2 p-8 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-10 md:p-10">
+        <div className="flex flex-col items-center gap-3 md:border-r md:border-rule md:pr-10">
+          <span className="font-serif text-[56px] leading-none text-green-dark">{score}</span>
+          <Stars rating={g.rating} className="text-[26px]" />
+        </div>
+        <p className="text-center text-lg leading-relaxed text-text-2 md:text-left">
+          Średnia ocena kancelarii w Google
+          <br />
+          na podstawie <span className="font-semibold text-ink">{g.count} opinii</span> klientów.
+        </p>
+        <div className="flex flex-col gap-3">
+          {g.url && (
+            <a href={g.url} target="_blank" rel="noopener" className={`${btn} border border-green text-green hover:bg-green hover:text-white`}>
+              Zobacz opinie
+            </a>
+          )}
+          <a href={g.writeUrl} target="_blank" rel="noopener" className={`${btn} bg-green text-white hover:bg-green-dark hover:text-white`}>
+            Wystaw opinię
+          </a>
+        </div>
+      </div>
       {showTexts && g.reviews.length > 0 && <ReviewCarousel reviews={g.reviews} />}
-      {g.url && (
-        <a href={g.url} className="mt-10 inline-block text-[15px] uppercase tracking-[.03em]" target="_blank" rel="noopener">
-          Zobacz wszystkie opinie w Google
-        </a>
-      )}
     </section>
   );
 }

@@ -1,7 +1,7 @@
 import { cacheLife } from "next/cache";
 
 export type Review = { author: string; date: string; rating: number; text: string };
-export type GoogleReviews = { rating: number; count: number; url: string; reviews: Review[] };
+export type GoogleReviews = { rating: number; count: number; url: string; writeUrl: string; reviews: Review[] };
 
 type PlaceReview = {
   rating?: number;
@@ -40,7 +40,13 @@ export async function getGoogleReviews(): Promise<GoogleReviews | null> {
     if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
     const place = (await res.json()) as Place;
     if (!place.rating || !place.userRatingCount) return null;
-    return { rating: place.rating, count: place.userRatingCount, url: place.googleMapsUri ?? "", reviews: pickReviews(place) };
+    return {
+      rating: place.rating,
+      count: place.userRatingCount,
+      url: place.googleMapsUri ?? "",
+      writeUrl: `https://search.google.com/local/writereview?placeid=${encodeURIComponent(id)}`,
+      reviews: pickReviews(place),
+    };
   } catch (e) {
     console.error("Google reviews not loaded:", e);
     return null;
