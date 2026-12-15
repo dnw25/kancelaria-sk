@@ -2,13 +2,15 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /**
- * Sends a text through SMSAPI.pl when SMSAPI_TOKEN is set. Polish letters are replaced
- * (normalize=1) so one message stays one SMS. Without a token it goes to EMAIL_OUTBOX_DIR (tests) or the log.
+ * Sends a text through SMSAPI.pl when SMSAPI_TOKEN is set. Polish letters are replaced (normalize=1),
+ * which keeps 160 characters per SMS part instead of 70. Without a token it goes to EMAIL_OUTBOX_DIR (tests) or the log.
  */
 export async function sendSms(to: string, message: string): Promise<void> {
   const token = process.env.SMSAPI_TOKEN;
   if (token) {
-    const body = new URLSearchParams({ to: to.replace(/[\s+]/g, ""), message, normalize: "1", format: "json" });
+    const digits = to.replace(/\D/g, "");
+    const number = digits.length === 9 ? `48${digits}` : digits; // a bare Polish mobile number gets the country code
+    const body = new URLSearchParams({ to: number, message, normalize: "1", format: "json" });
     if (process.env.SMSAPI_FROM) body.set("from", process.env.SMSAPI_FROM);
     const res = await fetch("https://api.smsapi.pl/sms.do", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body });
     const json = await res.json().catch(() => ({}));

@@ -60,7 +60,7 @@ export async function sendAdwokatSms(b: Pick<Booking, "id" | "starts_at" | "name
   const to = process.env.ADWOKAT_PHONE;
   if (!to) return;
   const d = new Date(b.starts_at);
-  const text = `Nowa prosba o konsultacje: ${formatDateShort(d)} ${formatTime(d)}, ${type.mode === "office" ? "w kancelarii" : "telefonicznie"}. ${b.name}. Szczegoly: ${site.url}/admin/rezerwacje?id=${b.id}`;
+  const text = `Nowa prosba o konsultacje: ${formatDateShort(d)} ${formatTime(d)}, ${type.mode === "office" ? "w kancelarii" : "telefonicznie"}. ${b.name.slice(0, 40)}. Szczegoly: ${site.url}/admin/rezerwacje?id=${b.id}`;
   // A failed text must not lose the booking: the e-mail has already gone out.
   await sendSms(to, text).catch((e) => console.error("SMS to adwokat failed:", e));
 }

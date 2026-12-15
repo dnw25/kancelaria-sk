@@ -11,8 +11,8 @@ export const site = {
   hours: "pn–pt 9:30–18:00",
   nip: "8341782982",
   regon: "364949452",
-  /** Official "Adwokatura Polska" sign from the Księga Znaku (sublicence via ORA Łódź), white version for the green hero. Null until the file is in /public. */
-  adwokaturaLogo: "/adwokatura-polska.svg" as string | null,
+  /** Official "Adwokatura Polska" sign, cut unchanged from the Księga Znaku (p. 7, white negative) for the green hero. */
+  adwokaturaLogo: "/adwokatura-polska.svg",
 };
 
 export const nav = [
