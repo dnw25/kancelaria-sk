@@ -58,7 +58,7 @@ export async function sendRequestEmails(b: Pick<Booking, "starts_at" | "email" |
 /** Short text to the adwokat about a new request: date, type and name, plus a link to the booking in the panel. */
 export async function sendAdwokatSms(b: Pick<Booking, "id" | "starts_at" | "name">, type: ConsultationType) {
   const to = process.env.ADWOKAT_PHONE;
-  if (!to) return;
+  if (!to) return console.info("[SMS not sent: no ADWOKAT_PHONE]");
   const d = new Date(b.starts_at);
   const text = `Nowa prosba o konsultacje: ${formatDateShort(d)} ${formatTime(d)}, ${type.mode === "office" ? "w kancelarii" : "telefonicznie"}. ${b.name.slice(0, 40)}. Szczegoly: ${site.url}/admin/rezerwacje?id=${b.id}`;
   // A failed text must not lose the booking: the e-mail has already gone out.

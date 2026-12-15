@@ -26,6 +26,7 @@ export async function sendSms(to: string, message: string): Promise<void> {
       const err = json.error ?? unsent ?? {};
       throw new Error(`SerwerSMS ${res.status}: ${err.code ?? err.error_code ?? ""} ${err.message ?? err.error_message ?? ""}`);
     }
+    console.info(`[SMS sent] to=${smsNumber(to)}`);
     return;
   }
   const dir = process.env.EMAIL_OUTBOX_DIR;
