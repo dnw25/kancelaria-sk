@@ -112,5 +112,12 @@ export function supabaseStore(): Store {
     async deletePost(id) {
       check(await sb.from("posts").delete().eq("id", id));
     },
+    async uploadImage(file) {
+      const path = `${crypto.randomUUID()}.${file.type.split("/")[1]}`;
+      const bucket = sb.storage.from("post-images");
+      const { error } = await bucket.upload(path, await file.arrayBuffer(), { contentType: file.type });
+      if (error) throw error;
+      return bucket.getPublicUrl(path).data.publicUrl;
+    },
   };
 }

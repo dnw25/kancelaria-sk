@@ -18,6 +18,6 @@ export const nav = [
   { href: "/zakres-spraw", label: "Zakres spraw" },
   { href: "/o-kancelarii", label: "O kancelarii" },
   { href: "/honorarium", label: "Honorarium" },
-  { href: "/aktualnosci", label: "Aktualności i notatki" },
+  { href: "/aktualnosci", label: "Aktualności" },
   { href: "/kontakt", label: "Kontakt" },
 ];

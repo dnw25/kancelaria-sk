@@ -29,7 +29,7 @@ export async function Hero({ nextId }: { nextId: string }) {
 }
 
 /** Green band for inner pages: header, optional breadcrumb, H1. */
-export function PageHead({ title, crumbs = [] }: { title: string; crumbs?: { href: string; label: string }[] }) {
+export function PageHead({ title, lead, crumbs = [] }: { title: string; lead?: string; crumbs?: { href: string; label: string }[] }) {
   return (
     <header className={`on-green text-white ${lines}`}>
       <SiteHeader variant="page" />
@@ -45,6 +45,7 @@ export function PageHead({ title, crumbs = [] }: { title: string; crumbs?: { hre
           </nav>
         )}
         <h1 className="max-w-205 font-serif text-4xl leading-[1.1] md:text-6xl">{title}</h1>
+        {lead && <p className="mt-5 text-lg text-on-green md:text-xl">{lead}</p>}
       </div>
     </header>
   );

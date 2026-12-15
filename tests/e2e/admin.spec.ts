@@ -117,12 +117,10 @@ test("published, draft and scheduled posts show or hide correctly", async ({ pag
   await newPost(page, "Zaplanowany na później", "Zaplanuj", { scheduleAt: "2030-01-01T10:00" });
 
   await page.goto("/aktualnosci");
+  await expect(page.getByText("Co nowego w naszej kancelarii?")).toBeVisible();
   await expect(page.getByRole("link", { name: "Jak przygotować się do sprawy rozwodowej" })).toBeVisible();
   await expect(page.getByText("Szkic niewidoczny")).toHaveCount(0);
   await expect(page.getByText("Zaplanowany na później")).toHaveCount(0);
-
-  await page.getByRole("link", { name: "Notatki", exact: true }).click();
-  await expect(page.getByRole("link", { name: "Jak przygotować się do sprawy rozwodowej" })).toBeVisible();
 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Jak przygotować się do sprawy rozwodowej" })).toBeVisible();
@@ -166,4 +164,18 @@ test("hours for one future week can be changed in advance", async ({ page }) => 
   await page.reload();
   await expect(week.getByText("zmienione")).toHaveCount(1);
   await expect(week.locator('input[type="time"]').first()).toHaveValue("10:00");
+});
+
+test("a post photo shows on the news list", async ({ page }) => {
+  await login(page);
+  await page.goto("/admin/wpisy/nowy");
+  await page.getByLabel("Tytuł", { exact: true }).fill("Wpis ze zdjęciem");
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  await page.getByLabel("Zdjęcie (opcjonalnie)").setInputFiles({ name: "zdjecie.png", mimeType: "image/png", buffer: png });
+  await page.getByRole("button", { name: "Opublikuj" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Edycja wpisu" })).toBeVisible();
+  await page.goto("/aktualnosci");
+  const card = page.locator("article").filter({ hasText: "Wpis ze zdjęciem" });
+  await expect(card.locator("img")).toHaveAttribute("src", /^data:image\/png/);
+  await expect(card.getByText("Aktualność", { exact: true })).toBeVisible();
 });

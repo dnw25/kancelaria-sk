@@ -128,5 +128,9 @@ export function memoryStore(): Store {
     async deletePost(id) {
       mem.posts = mem.posts.filter((p) => p.id !== id);
     },
+    // Tests only: the photo travels inline as a data URL.
+    async uploadImage(file) {
+      return `data:${file.type};base64,${Buffer.from(await file.arrayBuffer()).toString("base64")}`;
+    },
   };
 }

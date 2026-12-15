@@ -38,7 +38,7 @@ async function Article({ params }: { params: PageProps<"/aktualnosci/[slug]">["p
           url: `${site.url}/aktualnosci/${post.slug}`,
         }}
       />
-      <PageHead title={post.title} crumbs={[{ href: "/", label: "Start" }, { href: "/aktualnosci", label: "Aktualności i notatki" }]} />
+      <PageHead title={post.title} crumbs={[{ href: "/", label: "Start" }, { href: "/aktualnosci", label: "Aktualności" }]} />
       <main id="tresc" className="mx-auto max-w-page px-5 py-12 md:px-15 md:py-18">
         <div className="max-w-measure">
           <p className="mb-8 text-[15px] text-text-3">{postMeta(post)}</p>

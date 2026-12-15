@@ -35,6 +35,8 @@ export type Post = {
   excerpt: string;
   body_json: object;
   legal_state_date: string | null;
+  /** Public URL of the post's photo, or null. */
+  image_url: string | null;
   status: PostStatus;
   published_at: string | null;
   updated_at: string;
@@ -73,5 +75,7 @@ export interface Store {
   postById(id: string): Promise<Post | null>;
   publishedPostBySlug(slug: string): Promise<Post | null>;
   savePost(p: PostInput): Promise<{ id: string } | "slug-taken">;
+  /** Stores a post photo and returns its public URL. */
+  uploadImage(file: File): Promise<string>;
   deletePost(id: string): Promise<void>;
 }

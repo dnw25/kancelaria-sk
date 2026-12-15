@@ -138,6 +138,22 @@ export function PostEditor({ post }: { post: Post | null }) {
       </div>
 
       <div className={field}>
+        <label htmlFor="post-image" className="font-semibold">Zdjęcie (opcjonalnie)</label>
+        <span className={hint}>Widoczne na liście wpisów. JPG, PNG lub WebP, do 5 MB.</span>
+        {post?.image_url && <input type="hidden" name="image_url" value={post.image_url} />}
+        {post?.image_url && (
+          <div className="flex items-end gap-4">
+            {/* eslint-disable-next-line @next/next/no-img-element -- photos come from Supabase Storage */}
+            <img src={post.image_url} alt="" className="h-28 w-40 rounded-sm object-cover" />
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="remove_image" className="h-4 w-4 accent-green" /> Usuń zdjęcie
+            </label>
+          </div>
+        )}
+        <input id="post-image" type="file" name="image" accept="image/jpeg,image/png,image/webp" className="text-sm file:mr-3 file:cursor-pointer file:rounded-sm file:border file:border-ink file:bg-white file:px-4 file:py-2" />
+      </div>
+
+      <div className={field}>
         <p className="font-semibold" id="body-label">Treść</p>
         <div>
           <div role="toolbar" aria-label="Formatowanie" className="flex flex-wrap items-center gap-1 rounded-t-sm border border-b-0 border-border bg-tint-2 px-2 py-1.5">
