@@ -3,6 +3,7 @@ import { AreaTiles } from "@/components/AreaTiles";
 import { Hero } from "@/components/Hero";
 import { JsonLd, organizationLd } from "@/components/JsonLd";
 import { LatestPosts } from "@/components/LatestPosts";
+import { Reviews } from "@/components/Reviews";
 import { LabelBar, UpperLink } from "@/components/ui";
 import { getContact } from "@/lib/contact";
 
@@ -16,8 +17,10 @@ export default async function Start() {
         <LabelBar label="Zakres spraw" href="/zakres-spraw" linkLabel="Zobacz wszystkie" />
         <AreaTiles headingLevel={3} />
         <Suspense>
-          <LatestPosts label="Aktualności i notatki" />
+          <LatestPosts label="Aktualności" limit={4} />
         </Suspense>
+        {/* Review texts stay off until the adwokat confirms the bar rules allow them (client consent). */}
+        <Reviews showTexts={false} />
         <div className="mx-auto grid max-w-page gap-14 px-5 py-16 md:grid-cols-2 md:gap-24 md:px-15 md:py-30">
           <section>
             <h2 className="mb-6 font-serif text-[32px] md:text-[40px]">O kancelarii</h2>

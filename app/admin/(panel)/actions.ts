@@ -246,6 +246,17 @@ export async function savePostAction(_: PostState, form: FormData): Promise<Post
   }
   if (!title || !slug) return { error: "Podaj tytuł." };
 
+  // Photo: a new upload replaces it, "usuń" clears it, otherwise the current one stays.
+  let image_url: string | null = String(form.get("image_url") || "") || null;
+  const file = form.get("image");
+  if (file instanceof File && file.size > 0) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return { error: "Zdjęcie musi być w formacie JPG, PNG lub WebP." };
+    if (file.size > 5 * 1024 * 1024) return { error: "Zdjęcie może mieć najwyżej 5 MB." };
+    image_url = await db().uploadImage(file);
+  } else if (form.get("remove_image")) {
+    image_url = null;
+  }
+
   let status: PostStatus = "draft";
   let published_at: string | null = String(form.get("published_at") || "") || null;
   if (intent === "publish") {
@@ -267,6 +278,7 @@ export async function savePostAction(_: PostState, form: FormData): Promise<Post
     excerpt,
     body_json: body,
     legal_state_date: type === "notatka" ? String(form.get("legal_state_date") || "") || null : null,
+    image_url,
     status,
     published_at,
   });

@@ -6,8 +6,7 @@ import { Tile } from "./ui";
 export function postMeta(p: Post): string {
   const date = p.published_at ? formatDateLong(new Date(p.published_at)) : "";
   const area = areas.find((a) => a.slug === p.area)?.title.toLowerCase();
-  const kind = p.type === "notatka" ? `Notatka${area ? `, ${area}` : ""}` : "Aktualności";
-  return `${date} · ${kind}`;
+  return area ? `${date} · ${area}` : date;
 }
 
 const tones = [1, 2, 3] as const;
