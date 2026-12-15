@@ -153,3 +153,17 @@ test("contact details edited in the panel show on the site", async ({ page }) =>
   await page.getByRole("button", { name: "Zapisz" }).click();
   await expect(page.getByRole("status")).toHaveText("Zapisano.");
 });
+
+test("hours for one future week can be changed in advance", async ({ page }) => {
+  await login(page);
+  await page.goto("/admin/dostepnosc");
+  await page.getByRole("link", { name: "Następny tydzień" }).click();
+  await expect(page.getByRole("link", { name: "bieżący tydzień" })).toBeVisible();
+  const week = page.locator("form").filter({ has: page.getByRole("button", { name: "Zapisz ten tydzień" }) });
+  await week.locator('input[type="time"]').first().fill("10:00");
+  await week.getByRole("button", { name: "Zapisz ten tydzień" }).click();
+  await expect(week.getByRole("status")).toHaveText("Zapisano tydzień.");
+  await page.reload();
+  await expect(week.getByText("zmienione")).toHaveCount(1);
+  await expect(week.locator('input[type="time"]').first()).toHaveValue("10:00");
+});

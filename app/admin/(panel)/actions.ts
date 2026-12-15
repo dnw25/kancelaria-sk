@@ -7,7 +7,7 @@ import { sendClientSms, sendConfirmedEmail, sendDeclinedEmail, slotsFor } from "
 import { db } from "@/lib/db";
 import type { BookingStatus, PostStatus } from "@/lib/db/types";
 import { slugify } from "@/lib/editor";
-import { warsawDate, warsawToUtc } from "@/lib/slots";
+import { polishHolidays, warsawDate, warsawToUtc } from "@/lib/slots";
 
 // Every action checks the admin session first: Server Actions are reachable by direct POST.
 
@@ -92,18 +92,62 @@ function parseRanges(text: string): { start_time: string; end_time: string }[] |
   return out;
 }
 
+/** One day from a schedule form: [] when the day is off, null when a time is missing or the order is wrong. */
+function dayHours(form: FormData, key: string): { start_time: string; end_time: string }[] | null {
+  if (!form.get(`on-${key}`)) return [];
+  const starts = form.getAll(`start-${key}`).map(String);
+  const ends = form.getAll(`end-${key}`).map(String);
+  return parseRanges(starts.map((st, i) => `${st}-${ends[i] ?? ""}`).join(","));
+}
+
+const same = (a: { start_time: string; end_time: string }[], b: { start_time: string; end_time: string }[]) =>
+  JSON.stringify(a.map((r) => [r.start_time.slice(0, 5), r.end_time.slice(0, 5)]).sort()) ===
+  JSON.stringify(b.map((r) => [r.start_time.slice(0, 5), r.end_time.slice(0, 5)]).sort());
+
 export async function saveWeekly(_: string | undefined, form: FormData): Promise<string> {
   await requireAdmin();
   const rules = [];
   for (const weekday of [1, 2, 3, 4, 5, 6, 0]) {
-    if (!form.get(`on-${weekday}`)) continue;
-    const ranges = parseRanges(String(form.get(`ranges-${weekday}`) ?? ""));
-    if (!ranges) return "Popraw godziny, np. 9:30-13:00, 14:00-18:00.";
+    const ranges = dayHours(form, String(weekday));
+    if (!ranges) return "Sprawdź godziny: koniec musi być później niż początek.";
     rules.push(...ranges.map((r) => ({ weekday, ...r })));
   }
   await db().setRules(rules);
   refresh();
-  return "Zapisano grafik.";
+  return "Zapisano stały grafik.";
+}
+
+/** Hours for the seven days of one week. A day that matches the standing schedule keeps no override. */
+export async function saveWeek(_: string | undefined, form: FormData): Promise<string> {
+  await requireAdmin();
+  const monday = String(form.get("week"));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(monday)) return "Nieprawidłowy tydzień.";
+  const dates = Array.from({ length: 7 }, (_, i) => new Date(Date.parse(`${monday}T12:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10));
+  const year = (d: string) => Number(d.slice(0, 4));
+  const holidays = new Set([...polishHolidays(year(dates[0])), ...polishHolidays(year(dates[6]))]);
+  const [rules, existing] = await Promise.all([db().rules(), db().exceptions(dates[0], dates[6])]);
+
+  const wanted = new Map<string, { start_time: string; end_time: string }[]>();
+  for (const date of dates) {
+    const ranges = dayHours(form, date);
+    if (!ranges) return "Sprawdź godziny: koniec musi być później niż początek.";
+    wanted.set(date, ranges);
+  }
+  for (const date of dates) {
+    const ranges = wanted.get(date)!;
+    const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
+    const standard = holidays.has(date) ? [] : rules.filter((r) => r.weekday === weekday);
+    const mine = existing.filter((x) => x.date === date && (x.kind === "hours" || (x.kind === "block" && !x.start_time)));
+    const dayOff = mine.find((x) => x.kind === "block");
+    // Leave a day alone when nothing changed, so a note on a day off stays.
+    if (ranges.length === 0 && dayOff && !mine.some((x) => x.kind === "hours")) continue;
+    for (const x of mine) await db().deleteException(x.id);
+    if (same(ranges, standard)) continue;
+    if (ranges.length === 0) await db().addException({ date, start_time: null, end_time: null, kind: "block", note: null });
+    else for (const r of ranges) await db().addException({ date, ...r, kind: "hours", note: null });
+  }
+  refresh();
+  return "Zapisano tydzień.";
 }
 
 export type ExceptionState = { message?: string; error?: string; warn?: string };

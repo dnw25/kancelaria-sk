@@ -1,7 +1,7 @@
 // Free-slot calculation. Pure: everything it needs is passed in. All wall-clock times are Europe/Warsaw.
 
 export type Rule = { weekday: number; start_time: string; end_time: string }; // weekday 0 = Sunday
-export type Exception = { date: string; start_time: string | null; end_time: string | null; kind: "block" | "extra" };
+export type Exception = { date: string; start_time: string | null; end_time: string | null; kind: "block" | "extra" | "hours" }; // "hours" replaces the weekly rules for that date
 export type Busy = { starts_at: string; ends_at: string };
 export type SlotInput = {
   rules: Rule[];
@@ -99,8 +99,11 @@ export function freeSlots(input: SlotInput): Slot[] {
 
     const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
     const toInterval = (s: string, e: string): Interval => [warsawToUtc(date, s).getTime(), warsawToUtc(date, e).getTime()];
+    const dayHours = dayExceptions.filter((x) => x.kind === "hours");
     let windows: Interval[] = [
-      ...(isHoliday(date) ? [] : rules.filter((r) => r.weekday === weekday).map((r) => toInterval(r.start_time, r.end_time))),
+      ...(dayHours.length
+        ? dayHours.map((x) => toInterval(x.start_time!, x.end_time!))
+        : isHoliday(date) ? [] : rules.filter((r) => r.weekday === weekday).map((r) => toInterval(r.start_time, r.end_time))),
       ...dayExceptions.filter((x) => x.kind === "extra").map((x) => toInterval(x.start_time!, x.end_time!)),
     ];
     for (const x of dayExceptions) if (x.kind === "block") windows = subtract(windows, toInterval(x.start_time!, x.end_time!));
