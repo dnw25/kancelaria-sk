@@ -11,7 +11,7 @@ export function SiteHeader({ variant }: { variant: "hero" | "page" }) {
         <div>
           {site.adwokaturaLogo && (
             // eslint-disable-next-line @next/next/no-img-element -- a small SVG, used unchanged as the sign's rules require
-            <img src={site.adwokaturaLogo} alt="Adwokatura Polska" className="h-12 w-auto md:h-16" />
+            <img src={site.adwokaturaLogo} alt="Adwokatura Polska" className="h-18 w-auto md:h-24" />
           )}
         </div>
       ) : (
