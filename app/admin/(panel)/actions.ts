@@ -272,7 +272,12 @@ export async function savePostAction(_: PostState, form: FormData): Promise<Post
   if (file instanceof File && file.size > 0) {
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return { error: "Zdjęcie musi być w formacie JPG, PNG lub WebP." };
     if (file.size > 5 * 1024 * 1024) return { error: "Zdjęcie może mieć najwyżej 5 MB." };
-    image_url = await db().uploadImage(file);
+    try {
+      image_url = await db().uploadImage(file);
+    } catch (e) {
+      console.error("Post photo upload failed:", e);
+      return { error: "Nie udało się zapisać zdjęcia. Spróbuj ponownie lub zapisz wpis bez zdjęcia." };
+    }
   } else if (form.get("remove_image")) {
     image_url = null;
   }
@@ -289,19 +294,25 @@ export async function savePostAction(_: PostState, form: FormData): Promise<Post
     published_at = warsawToUtc(when.slice(0, 10), when.slice(11, 16)).toISOString();
   }
 
-  const result = await db().savePost({
-    id,
-    type,
-    area: type === "notatka" ? String(form.get("area") || "") || null : null,
-    title,
-    slug,
-    excerpt,
-    body_json: body,
-    legal_state_date: type === "notatka" ? String(form.get("legal_state_date") || "") || null : null,
-    image_url,
-    status,
-    published_at,
-  });
+  let result: { id: string } | "slug-taken";
+  try {
+    result = await db().savePost({
+      id,
+      type,
+      area: type === "notatka" ? String(form.get("area") || "") || null : null,
+      title,
+      slug,
+      excerpt,
+      body_json: body,
+      legal_state_date: type === "notatka" ? String(form.get("legal_state_date") || "") || null : null,
+      image_url,
+      status,
+      published_at,
+    });
+  } catch (e) {
+    console.error("Saving a post failed:", e);
+    return { error: "Nie udało się zapisać wpisu. Spróbuj ponownie za chwilę." };
+  }
   if (result === "slug-taken") return { error: "Wpis o takim adresie już istnieje. Zmień adres wpisu." };
   refresh();
   if (!id) redirect(`/admin/wpisy/${result.id}`);

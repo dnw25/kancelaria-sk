@@ -46,6 +46,7 @@ export function PostEditor({ post }: { post: Post | null }) {
   const [linkOpen, setLinkOpen] = useState(false);
   const [slugOpen, setSlugOpen] = useState(false);
   const [excerptLen, setExcerptLen] = useState(post?.excerpt?.length ?? 0);
+  const [photoError, setPhotoError] = useState("");
 
   const hints = ethicsHints(`${title} ${plain}`);
   const tool = (label: string, on: boolean | undefined, run: () => void) => (
@@ -199,7 +200,20 @@ export function PostEditor({ post }: { post: Post | null }) {
             </label>
           </div>
         )}
-        <input id="post-image" type="file" name="image" accept="image/jpeg,image/png,image/webp" className="text-sm file:mr-3 file:cursor-pointer file:rounded-sm file:border file:border-ink file:bg-white file:px-4 file:py-2" />
+        <input
+          id="post-image"
+          type="file"
+          name="image"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => {
+            // Bigger files would be refused by the server before the form is read: stop them here.
+            const tooBig = (e.target.files?.[0]?.size ?? 0) > 5 * 1024 * 1024;
+            setPhotoError(tooBig ? "To zdjęcie ma ponad 5 MB. Wybierz mniejsze." : "");
+            if (tooBig) e.target.value = "";
+          }}
+          className="text-sm file:mr-3 file:cursor-pointer file:rounded-sm file:border file:border-ink file:bg-white file:px-4 file:py-2"
+        />
+        {photoError && <p role="alert" className="text-sm text-error">{photoError}</p>}
       </div>
 
       <div className={field}>
