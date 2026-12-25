@@ -71,5 +71,11 @@
   & li { margin-bottom: 0.4em; }
   & blockquote { border-left: 2px solid var(--color-green); padding-left: 1em; color: var(--color-text-2); margin: 0 0 1em; }
   & a { text-decoration: underline; text-underline-offset: 3px; }
+  & .link-card { display: block; max-width: 540px; margin: 0 0 1em; border: 1px solid var(--color-rule); background: var(--color-tint-1); text-decoration: none; }
+  & .link-card img { display: block; width: 100%; max-height: 400px; object-fit: cover; background: var(--color-white); border-bottom: 1px solid var(--color-rule); }
+  & .link-card-site { display: block; padding: 12px 16px 0; font-size: 14px; line-height: 1.4; text-transform: uppercase; color: var(--color-text-3); }
+  & .link-card-title { display: block; padding: 2px 16px 14px; font-size: 18px; font-weight: 600; line-height: 1.35; color: var(--color-ink); }
+  & .link-card:hover .link-card-title { color: var(--color-green); text-decoration: underline; }
+  & .link-card.ProseMirror-selectednode { outline: 3px solid var(--color-green); }
   & > :first-child { margin-top: 0; }
 }

@@ -1,11 +1,11 @@
 "use client";
 
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
-import { useActionState, useState, type KeyboardEvent } from "react";
+import { useActionState, useState, useTransition, type KeyboardEvent } from "react";
 import { areas } from "@/content/areas";
 import type { Post } from "@/lib/db/types";
 import { ethicsHints, linkHref, postExtensions, slugify } from "@/lib/editor";
-import { savePostAction, type PostState } from "../../actions";
+import { linkCardAction, savePostAction, type PostState } from "../../actions";
 import { input, okBtn, plainBtn } from "../../ui";
 
 export function PostEditor({ post }: { post: Post | null }) {
@@ -21,7 +21,11 @@ export function PostEditor({ post }: { post: Post | null }) {
     extensions: postExtensions,
     content: post?.body_json && Object.keys(post.body_json).length ? post.body_json : "",
     immediatelyRender: false,
-    editorProps: { attributes: { class: "prose-admin min-h-80 px-4 py-3 focus:outline-none", "aria-label": "Treść wpisu", "aria-multiline": "true", role: "textbox" } },
+    editorProps: {
+      attributes: { class: "prose-admin min-h-80 px-4 py-3 focus:outline-none", "aria-label": "Treść wpisu", "aria-multiline": "true", role: "textbox" },
+      // A click on a card selects it instead of leaving the editor.
+      handleDOMEvents: { click: (_, e) => { if ((e.target as Element).closest(".link-card")) e.preventDefault(); } },
+    },
     onUpdate: ({ editor }) => {
       setBody(JSON.stringify(editor.getJSON()));
       setPlain(editor.getText());
@@ -32,12 +36,13 @@ export function PostEditor({ post }: { post: Post | null }) {
     editor,
     selector: ({ editor: e }) => ({
       h2: e?.isActive("heading", { level: 2 }), h3: e?.isActive("heading", { level: 3 }), bold: e?.isActive("bold"), italic: e?.isActive("italic"),
-      bullet: e?.isActive("bulletList"), ordered: e?.isActive("orderedList"), quote: e?.isActive("blockquote"), link: e?.isActive("link"),
+      bullet: e?.isActive("bulletList"), ordered: e?.isActive("orderedList"), quote: e?.isActive("blockquote"), link: e?.isActive("link"), card: e?.isActive("linkCard"),
     }),
   });
   const [linkUrl, setLinkUrl] = useState("");
   const [linkText, setLinkText] = useState("");
   const [linkError, setLinkError] = useState("");
+  const [cardPending, startCard] = useTransition();
   const [linkOpen, setLinkOpen] = useState(false);
   const [slugOpen, setSlugOpen] = useState(false);
   const [excerptLen, setExcerptLen] = useState(post?.excerpt?.length ?? 0);
@@ -73,6 +78,19 @@ export function PostEditor({ post }: { post: Post | null }) {
     linked.unsetMark("link").run(); // text typed next is not part of the link
     setLinkOpen(false);
   };
+  const addCard = () =>
+    startCard(async () => {
+      setLinkError("");
+      const result = await linkCardAction(linkUrl, linkText).catch(() => ({ error: "Nie udało się dodać karty. Spróbuj ponownie." }));
+      if ("error" in result) return setLinkError(result.error);
+      // The card goes under the current paragraph, or in its place when it is empty.
+      const { $to, to } = editor!.state.selection;
+      const empty = $to.depth === 1 && $to.parent.content.size === 0;
+      const at = $to.depth === 0 ? to : empty ? { from: $to.before(1), to: $to.after(1) } : $to.after(1);
+      chain().insertContentAt(at, { type: "linkCard", attrs: result.card }).run();
+      editor!.commands.focus(editor!.state.selection.to + 1); // typing continues below the card
+      setLinkOpen(false);
+    });
   const linkKeys = (e: KeyboardEvent) => {
     if (e.key !== "Enter") return;
     e.preventDefault(); // Enter would submit the whole post
@@ -202,6 +220,7 @@ export function PostEditor({ post }: { post: Post | null }) {
                 {sep}
                 {tool(active?.link ? "Zmień link" : "Link", linkOpen || active?.link, () => (linkOpen ? setLinkOpen(false) : openLink()))}
                 {active?.link && tool("Usuń link", false, () => chain().unsetLink().run())}
+                {active?.card && tool("Usuń kartę", false, () => chain().deleteSelection().run())}
               </>
             )}
           </div>
@@ -216,6 +235,8 @@ export function PostEditor({ post }: { post: Post | null }) {
                 <input placeholder="np. Zobacz ustawę" value={linkText} onChange={(e) => setLinkText(e.target.value)} onKeyDown={linkKeys} className={input} />
               </label>
               <button type="button" className={okBtn} onClick={saveLink}>{active?.link ? "Zapisz link" : "Wstaw link"}</button>
+              <button type="button" className={plainBtn} disabled={cardPending} onClick={addCard}>{cardPending ? "Pobieranie…" : "Wstaw kartę ze zdjęciem"}</button>
+              <p className={`${hint} w-full`}>Karta pokazuje zdjęcie, nazwę i tytuł strony, jak na Facebooku. Wyświetlany tekst możesz zostawić pusty.</p>
               {linkError && <p role="alert" className="w-full text-sm text-error">{linkError}</p>}
             </div>
           )}

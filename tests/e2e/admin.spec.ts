@@ -1,4 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { expect, test, type Page } from "@playwright/test";
 import { totp } from "../../lib/totp";
 
@@ -225,4 +227,61 @@ test("a link with its own display text can be added, changed and published", asy
   await expect(post).toHaveText("Szczegóły: portal gov.pl oraz ustawa");
   await expect(post.getByRole("link", { name: "portal gov.pl" })).toHaveAttribute("href", "https://www.gov.pl");
   await expect(post.getByRole("link", { name: "ustawa" })).toHaveAttribute("href", "https://isap.sejm.gov.pl");
+});
+
+test("a link can be shown as a card with the page's picture and title", async ({ page }) => {
+  // A page with sharing tags, standing in for the linked site.
+  const server = createServer((req, res) => {
+    if (req.url === "/zus.png") return res.setHeader("Content-Type", "image/png").end(readFileSync("tests/fixtures/link-card.png"));
+    if (req.url === "/brak") return res.writeHead(404).end();
+    res.setHeader("Content-Type", "text/html; charset=utf-8").end('<meta property="og:title" content="Obowiązek opłacania składek ZUS"><meta property="og:image" content="/zus.png">');
+  });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  const site = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  try {
+    await login(page);
+    await page.goto("/admin/wpisy/nowy");
+    await page.getByLabel("Tytuł", { exact: true }).fill("Wpis z kartą");
+    const body = page.getByRole("textbox", { name: "Treść wpisu" });
+    const link = page.getByRole("toolbar", { name: "Formatowanie" }).getByRole("button", { name: "Link", exact: true });
+    const add = page.getByRole("button", { name: "Wstaw kartę ze zdjęciem" });
+    await body.click();
+    await page.keyboard.type("Nowe przepisy:");
+
+    await link.click();
+    await page.getByLabel("Adres linku").fill(`${site}/brak`);
+    await add.click();
+    await expect(page.getByText("Nie udało się pobrać podglądu")).toBeVisible();
+    await page.getByLabel("Adres linku").fill(`${site}/artykul`);
+    await add.click();
+    const card = body.locator(".link-card");
+    await expect(card).toContainText("Obowiązek opłacania składek ZUS");
+
+    // A click selects the card and stays in the editor; it can be removed and added again.
+    await card.click();
+    await expect(page).toHaveURL(/\/admin\/wpisy\/nowy/);
+    await page.getByRole("button", { name: "Usuń kartę" }).click();
+    await expect(card).toHaveCount(0);
+    await link.click();
+    await page.getByLabel("Adres linku").fill(`${site}/artykul`);
+    await add.click();
+    await expect(card).toHaveCount(1);
+    await page.keyboard.type("Zapraszamy do kontaktu.");
+    await expect(body).toContainText(/ZUS\s*Zapraszamy do kontaktu\./);
+
+    await page.getByRole("button", { name: "Opublikuj" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Edycja wpisu" })).toBeVisible();
+    await expect(card.locator("img")).toBeVisible();
+    await page.goto("/aktualnosci/wpis-z-karta");
+    const shown = page.locator(".prose-post .link-card");
+    await expect(shown).toHaveAttribute("href", `${site}/artykul`);
+    await expect(shown).toContainText("127.0.0.1");
+    await expect(shown).toContainText("Obowiązek opłacania składek ZUS");
+    await expect(shown.locator("img")).toBeVisible();
+    await expect(shown.locator("img")).toHaveAttribute("src", /^data:image\/png/);
+    await page.goto("/aktualnosci");
+    await expect(page.locator("article").filter({ hasText: "Wpis z kartą" }).locator("img")).toHaveAttribute("src", /^data:image\/png/);
+  } finally {
+    server.close();
+  }
 });
