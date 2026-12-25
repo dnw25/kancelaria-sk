@@ -28,7 +28,7 @@ async function password(email: string, pass: string): Promise<LoginState> {
   const factor = data?.totp?.[0];
   if (factor) return { step: "code", factorId: factor.id };
   // First login: TOTP is required, so enrol it now.
-  const { data: enrolled, error: enrollError } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Panel kancelarii" });
+  const { data: enrolled, error: enrollError } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Panel kancelarii", issuer: "Kancelaria Skórski" });
   if (enrollError || !enrolled) return { step: "password", error: "Nie udało się włączyć weryfikacji dwuetapowej. Spróbuj ponownie." };
   return { step: "enroll", factorId: enrolled.id, qr: enrolled.totp.qr_code, secret: enrolled.totp.secret };
 }
