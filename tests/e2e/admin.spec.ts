@@ -179,3 +179,50 @@ test("a post photo shows on the news list", async ({ page }) => {
   await expect(card.locator("img")).toHaveAttribute("src", /^data:image\/png/);
   await expect(card.getByText("Aktualność", { exact: true })).toBeVisible();
 });
+
+test("a link with its own display text can be added, changed and published", async ({ page }) => {
+  await login(page);
+  await page.goto("/admin/wpisy/nowy");
+  await page.getByLabel("Tytuł", { exact: true }).fill("Wpis z linkiem");
+  const body = page.getByRole("textbox", { name: "Treść wpisu" });
+  const toolbar = page.getByRole("toolbar", { name: "Formatowanie" });
+  const url = page.getByLabel("Adres linku");
+  const text = page.getByLabel("Wyświetlany tekst");
+  await body.click();
+  await page.keyboard.type("Szczegóły: ");
+
+  // Nothing selected: the display text is typed next to the address.
+  await toolbar.getByRole("button", { name: "Link", exact: true }).click();
+  await url.fill("zły adres");
+  await page.getByRole("button", { name: "Wstaw link" }).click();
+  await expect(page.getByText("Sprawdź adres linku")).toBeVisible();
+  await url.fill("www.gov.pl");
+  await text.fill("strona rządowa");
+  await text.press("Enter");
+  await expect(body.getByRole("link", { name: "strona rządowa" })).toHaveAttribute("href", "https://www.gov.pl");
+  await expect(body).toBeFocused();
+  await page.keyboard.type(" oraz ustawa");
+
+  // Selected words become the display text.
+  for (let i = 0; i < "ustawa".length; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await toolbar.getByRole("button", { name: "Link", exact: true }).click();
+  await expect(text).toHaveValue("ustawa");
+  await url.fill("https://isap.sejm.gov.pl");
+  await page.getByRole("button", { name: "Wstaw link" }).click();
+
+  // An existing link opens with both fields filled in.
+  await body.getByRole("link", { name: "strona rządowa" }).click();
+  await toolbar.getByRole("button", { name: "Zmień link" }).click();
+  await expect(url).toHaveValue("https://www.gov.pl");
+  await expect(text).toHaveValue("strona rządowa");
+  await text.fill("portal gov.pl");
+  await page.getByRole("button", { name: "Zapisz link" }).click();
+
+  await page.getByRole("button", { name: "Opublikuj" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Edycja wpisu" })).toBeVisible();
+  await page.goto("/aktualnosci/wpis-z-linkiem");
+  const post = page.locator(".prose-post");
+  await expect(post).toHaveText("Szczegóły: portal gov.pl oraz ustawa");
+  await expect(post.getByRole("link", { name: "portal gov.pl" })).toHaveAttribute("href", "https://www.gov.pl");
+  await expect(post.getByRole("link", { name: "ustawa" })).toHaveAttribute("href", "https://isap.sejm.gov.pl");
+});

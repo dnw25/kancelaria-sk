@@ -23,6 +23,16 @@ export function ethicsHints(text: string): string[] {
   return RISKY.filter((w) => lower.includes(w));
 }
 
+/** Turns what the author typed into a link address ("www.gov.pl" gets https://), or null if it is not one. */
+export function linkHref(typed: string): string | null {
+  const url = typed.trim();
+  if (!url || /\s/.test(url)) return null;
+  if (/^(mailto:|tel:|\/)/i.test(url)) return url;
+  if (/^[^@/:]+@[^@/:]+\.[^@/:]+$/.test(url)) return `mailto:${url}`;
+  const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+  return URL.canParse(href) && new URL(href).hostname.includes(".") ? href : null;
+}
+
 export function slugify(title: string): string {
   const map: Record<string, string> = { ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" };
   return title
