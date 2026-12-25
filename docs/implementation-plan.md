@@ -113,7 +113,7 @@ A separate thread is scaffolding Next.js + Supabase on the MacBook (`~/Projects/
 
 ### Phase 6: Admin panel
 
-1. Login: e-mail and password, then **TOTP required** (Supabase MFA enrolment on first login). No sign-up. Sessions end after 12 h of inactivity.
+1. Login: e-mail and password, then **TOTP required** (Supabase MFA enrolment on first login). No sign-up. Sessions end 7 days after login.
 2. Pulpit: pending requests with Potwierdź and Odrzuć buttons, then today's and tomorrow's consultations.
 3. Rezerwacje: tabs by status, a detail drawer with an internal note, and the actions confirm, decline, reschedule and mark as held or no-show. Every action writes `audit_log` and sends the matching e-mail (confirmation with an .ics file, decline without a reason, or a reschedule proposal).
 4. Dostępność: the weekly schedule editor, the exceptions calendar (block a day, block hours, add hours, drag across days for a range), a warning when blocking a day that has confirmed bookings, and the "Tak widzą to klienci" preview, which reuses `lib/slots.ts`.

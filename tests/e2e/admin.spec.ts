@@ -55,6 +55,18 @@ test("a wrong TOTP code is rejected", async ({ page }) => {
   await expect(page.getByRole("alert").filter({ hasText: "Nieprawidłowy kod" })).toBeVisible();
 });
 
+test("five failed logins lock the account", async ({ page }) => {
+  await page.goto("/admin/logowanie");
+  for (let i = 0; i < 6; i++) {
+    await page.getByLabel("E-mail").fill("ktos@example.com");
+    await page.getByLabel("Hasło").fill(`zle-haslo-${i}`);
+    const answered = page.waitForResponse((r) => r.request().method() === "POST");
+    await page.getByRole("button", { name: "Dalej" }).click();
+    await answered;
+    await expect(page.getByRole("alert").filter({ hasText: i < 5 ? "Nieprawidłowe dane" : "zablokowane na 30 minut" })).toBeVisible();
+  }
+});
+
 test("the adwokat confirms a pending booking and the client gets an e-mail with .ics", async ({ page, browser }) => {
   const client = await (await browser.newContext()).newPage();
   await bookAsClient(client, "tomasz@example.com");
@@ -277,6 +289,7 @@ test("a link can be shown as a card with the page's picture and title", async ({
     await page.getByLabel("Adres linku").fill(`${site}/artykul`);
     await add.click();
     await expect(card).toHaveCount(1);
+    await expect(body).toBeFocused(); // the editor takes the focus back one frame after the card appears
     await page.keyboard.type("Zapraszamy do kontaktu.");
     await expect(body).toContainText(/ZUS\s*Zapraszamy do kontaktu\./);
 

@@ -4,6 +4,7 @@ import { slotsFor } from "@/lib/booking";
 import { db, hasDb } from "@/lib/db";
 import { telHref } from "@/lib/format";
 import { getContact } from "@/lib/contact";
+import { turnstileSiteKey } from "@/lib/turnstile";
 import { BookingFlow } from "./BookingFlow";
 
 async function BookingData() {
@@ -21,7 +22,7 @@ async function BookingData() {
   const withSlots = await Promise.all(
     types.map(async (t) => ({ slug: t.slug, name: t.name, mode: t.mode, durationMin: t.duration_min, slots: (await slotsFor(t)).map((s) => s.start.toISOString()) })),
   );
-  return <BookingFlow types={withSlots} contact={c} />;
+  return <BookingFlow types={withSlots} contact={c} siteKey={turnstileSiteKey()} />;
 }
 
 export default function UmowKonsultacje() {

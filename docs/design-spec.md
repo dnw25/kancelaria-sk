@@ -380,7 +380,7 @@ The admin panel is for one user, the adwokat himself. It runs on desktop and on 
 - Supabase Auth with e-mail and password, plus **TOTP two-factor authentication, required**. Supabase supports MFA. Client data falls under professional secrecy, so 2FA is not optional.
 - No public sign-up. The account is created once by hand.
 - After a failed login the error is generic: "Nieprawidłowe dane logowania" ("Incorrect login details"). Supabase rate-limits attempts.
-- Sessions expire after 12 h of inactivity.
+- Sessions end 7 days after login. Five failed logins lock the account for 30 minutes.
 
 ### 8.2 Layout
 

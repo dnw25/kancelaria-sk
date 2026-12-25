@@ -4,7 +4,7 @@ import type { Booking, ConsultationType, Contact, Post, Settings, Store, StoredE
 // In-memory stand-in for local development and e2e tests before Supabase is set up.
 // Mirrors the seed and the rules in supabase/migrations (no overlapping active bookings, unique post slugs).
 
-type Mem = { bookings: Booking[]; rules: Rule[]; exceptions: StoredException[]; settings: Settings; contact: Partial<Contact>; posts: Post[]; nextId: number };
+type Mem = { bookings: Booking[]; rules: Rule[]; exceptions: StoredException[]; settings: Settings; contact: Partial<Contact>; posts: Post[]; nextId: number; logins: Map<string, { failures: number; at: number }> };
 const g = globalThis as unknown as { __kancelariaMem?: Mem };
 const mem = (g.__kancelariaMem ??= {
   bookings: [],
@@ -14,6 +14,7 @@ const mem = (g.__kancelariaMem ??= {
   contact: {},
   posts: [],
   nextId: 1,
+  logins: new Map<string, { failures: number; at: number }>(),
 });
 
 const types: ConsultationType[] = [
@@ -51,6 +52,20 @@ export function memoryStore(): Store {
     async setBookingStatus(id, status) {
       const b = mem.bookings.find((x) => x.id === id);
       if (b) b.status = status;
+    },
+    async loginAttempt(key, max) {
+      const old = mem.logins.get(key);
+      const failures = old && old.at > Date.now() - 30 * 60_000 ? old.failures : 0;
+      if (failures >= max) return false;
+      mem.logins.set(key, { failures: failures + 1, at: Date.now() });
+      return true;
+    },
+    async loginAttemptOk(key) {
+      const a = mem.logins.get(key);
+      if (a) a.failures--;
+    },
+    async clearLoginAttempts(key) {
+      mem.logins.delete(key);
     },
     async listBookings({ statuses, from, to }) {
       return mem.bookings

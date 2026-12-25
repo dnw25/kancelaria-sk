@@ -10,6 +10,7 @@ import type { Contact } from "@/lib/contact";
 import { site } from "@/lib/site";
 import { submitBooking, type SubmitState } from "./actions";
 import { Calendar } from "./Calendar";
+import { Turnstile } from "./Turnstile";
 
 type TypeWithSlots = { slug: string; name: string; mode: "office" | "phone"; durationMin: number; slots: string[] };
 type Details = { name: string; phone: string; email: string; opposing: string; note: string; privacy: boolean };
@@ -23,7 +24,7 @@ const dayTitle = (date: string) =>
  * Four-step booking. The step, type, area and chosen time live in the URL (so the back button works);
  * personal details stay in component state and never go into the URL.
  */
-export function BookingFlow({ types, contact: c }: { types: TypeWithSlots[]; contact: Contact }) {
+export function BookingFlow({ types, contact: c, siteKey }: { types: TypeWithSlots[]; contact: Contact; siteKey: string | null }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -263,6 +264,7 @@ export function BookingFlow({ types, contact: c }: { types: TypeWithSlots[]; con
           <div aria-hidden="true" className="absolute -left-[9999px]">
             <label>Strona www <input name="website" tabIndex={-1} autoComplete="off" /></label>
           </div>
+          {siteKey && <Turnstile siteKey={siteKey} attempt={state} />}
           <div className="mt-10 flex flex-wrap gap-4">
             <Button type="button" variant="secondary" onClick={() => go({ krok: "3" })}>Wstecz</Button>
             <Button type="submit" disabled={pending}>{pending ? "Wysyłanie…" : "Wyślij prośbę o termin"}</Button>

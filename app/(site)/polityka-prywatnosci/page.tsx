@@ -31,6 +31,12 @@ export default async function PolitykaPrywatnosci() {
             Dane przetwarzają w naszym imieniu dostawcy usług technicznych: hosting strony (Railway), baza danych (Supabase),
             dostawca poczty e-mail oraz operator SMS (SerwerSMS.pl), przez którego wysyłamy potwierdzenie terminu. Dane są przechowywane na serwerach w Unii Europejskiej.
           </p>
+          {process.env.TURNSTILE_SITE_KEY && (
+            <p>
+              Formularz rezerwacji chroni przed botami usługa Cloudflare Turnstile. Przy wysyłaniu zgłoszenia Cloudflare
+              przetwarza adres IP i dane techniczne przeglądarki.
+            </p>
+          )}
           <h2>Jak długo przechowujemy dane</h2>
           <ul>
             <li>zgłoszenia odrzucone lub niepotwierdzone: 30 dni,</li>

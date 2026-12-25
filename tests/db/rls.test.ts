@@ -7,6 +7,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const url = process.env.TEST_DATABASE_URL;
 const dbName = `kancelaria_test_${process.pid}`;
 const ADMIN = "11111111-1111-1111-1111-111111111111";
+const SESSION = "33333333-3333-3333-3333-333333333333";
+const OLD_SESSION = "44444444-4444-4444-4444-444444444444";
 let db: Client;
 
 type Who = "anon" | "authenticated" | "service_role";
@@ -45,6 +47,7 @@ describe.skipIf(!url)("database and RLS", () => {
       await db.query(readFileSync(`supabase/migrations/${f}`, "utf8"));
     }
     await db.query("insert into admins values ($1)", [ADMIN]);
+    await db.query("insert into auth.sessions values ($1, $3, now() - interval '6 days'), ($2, $3, now() - interval '8 days')", [SESSION, OLD_SESSION, ADMIN]);
     await booking("2027-01-11T09:00:00Z", "2027-01-11T10:00:00Z", "t1");
     await db.query(`insert into posts (type, title, slug, status, published_at) values
       ('aktualnosc', 'Opublikowany', 'opublikowany', 'published', now() - interval '1 day'),
@@ -90,7 +93,7 @@ describe.skipIf(!url)("database and RLS", () => {
   });
 
   it("a logged-in admin without TOTP (aal1) sees nothing", async () => {
-    const { rows } = await as("authenticated", { sub: ADMIN, aal: "aal1" }, () => db.query("select * from bookings"));
+    const { rows } = await as("authenticated", { sub: ADMIN, aal: "aal1", session_id: SESSION }, () => db.query("select * from bookings"));
     expect(rows).toEqual([]);
   });
 
@@ -101,11 +104,41 @@ describe.skipIf(!url)("database and RLS", () => {
   });
 
   it("the admin with TOTP (aal2) sees bookings and drafts", async () => {
-    const claims = { sub: ADMIN, aal: "aal2" };
+    const claims = { sub: ADMIN, aal: "aal2", session_id: SESSION };
     const b = await as("authenticated", claims, () => db.query("select * from bookings"));
     expect(b.rows).toHaveLength(1);
     const p = await as("authenticated", claims, () => db.query("select * from posts"));
     expect(p.rows).toHaveLength(3);
+  });
+
+  it("an admin session stops working after 7 days or when it is ended", async () => {
+    for (const session_id of [OLD_SESSION, "55555555-5555-5555-5555-555555555555", undefined]) {
+      const { rows } = await as("authenticated", { sub: ADMIN, aal: "aal2", session_id }, () => db.query("select * from bookings"));
+      expect(rows).toEqual([]);
+    }
+  });
+
+  it("five failed logins lock an account for 30 minutes", async () => {
+    await as("service_role", {}, async () => {
+      const attempt = async (key = "email:a") => (await db.query("select login_attempt($1, 5) as ok", [key])).rows[0].ok;
+      for (let i = 0; i < 4; i++) expect(await attempt()).toBe(true);
+      // A right password takes back only its own count.
+      expect(await attempt()).toBe(true);
+      await db.query("select login_attempt_ok('email:a')");
+      expect(await attempt()).toBe(true);
+      expect(await attempt()).toBe(false);
+      expect(await attempt("email:b")).toBe(true);
+      await db.query("update login_attempts set last_at = now() - interval '29 minutes'");
+      expect(await attempt()).toBe(false);
+      await db.query("update login_attempts set last_at = now() - interval '31 minutes'");
+      expect(await attempt()).toBe(true);
+    });
+  });
+
+  it.each(["anon", "authenticated"] as const)("%s cannot touch the login counters", async (role) => {
+    await expect(as(role, {}, () => db.query("select login_attempt_ok('email:a')"))).rejects.toThrow(/permission denied/);
+    await expect(as(role, {}, () => db.query("select login_attempt('email:a', 5)"))).rejects.toThrow(/permission denied/);
+    await expect(as(role, {}, () => db.query("delete from login_attempts"))).rejects.toThrow(/permission denied/);
   });
 
   it("a second booking for the same or an overlapping slot fails", async () => {

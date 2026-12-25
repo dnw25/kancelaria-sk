@@ -157,5 +157,12 @@ export async function sendDeclinedEmail(b: Booking) {
   });
 }
 
+/** A client may have at most 3 unanswered requests, matched by e-mail or phone (last 9 digits, so +48 makes no difference). */
+export function tooManyOpen(pending: Pick<Booking, "email" | "phone">[], email: string, phone: string): boolean {
+  const mail = (s: string) => s.trim().toLowerCase();
+  const tel = (s: string) => s.replace(/\D/g, "").slice(-9);
+  return pending.filter((b) => mail(b.email) === mail(email) || tel(b.phone) === tel(phone)).length >= 3;
+}
+
 /** The current time, for server components (keeps React's purity lint satisfied; these render once per request). */
 export const serverNow = () => new Date();

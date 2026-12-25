@@ -32,6 +32,15 @@ export function supabaseStore(): Store {
     async setBookingStatus(id, status) {
       check(await sb.from("bookings").update({ status }).eq("id", id));
     },
+    async loginAttempt(key, max) {
+      return check(await sb.rpc("login_attempt", { k: key, max_failures: max })) as boolean;
+    },
+    async loginAttemptOk(key) {
+      check(await sb.rpc("login_attempt_ok", { k: key }));
+    },
+    async clearLoginAttempts(key) {
+      check(await sb.from("login_attempts").delete().eq("key", key));
+    },
     async listBookings({ statuses, from, to }) {
       let q = sb.from("bookings").select("*").order("starts_at");
       if (statuses) q = q.in("status", statuses);
