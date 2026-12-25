@@ -289,6 +289,7 @@ test("a link can be shown as a card with the page's picture and title", async ({
     await page.getByLabel("Adres linku").fill(`${site}/artykul`);
     await add.click();
     await expect(card).toHaveCount(1);
+    await expect(body).toBeFocused(); // the editor takes the focus back one frame after the card appears
     await page.keyboard.type("Zapraszamy do kontaktu.");
     await expect(body).toContainText(/ZUS\s*Zapraszamy do kontaktu\./);
 
