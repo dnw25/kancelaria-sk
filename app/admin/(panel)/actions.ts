@@ -304,8 +304,10 @@ export async function savePostAction(_: PostState, form: FormData): Promise<Post
   });
   if (result === "slug-taken") return { error: "Wpis o takim adresie już istnieje. Zmień adres wpisu." };
   refresh();
+  // A finished post goes back to the list; a draft stays open for further writing.
+  if (status !== "draft") redirect("/admin/wpisy");
   if (!id) redirect(`/admin/wpisy/${result.id}`);
-  return { saved: status === "published" ? "Opublikowano." : status === "scheduled" ? "Zaplanowano." : "Zapisano szkic." };
+  return { saved: "Zapisano szkic." };
 }
 
 export async function deletePostAction(form: FormData) {
