@@ -1,12 +1,12 @@
 "use client";
 
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition, type KeyboardEvent } from "react";
 import { areas } from "@/content/areas";
 import type { Post } from "@/lib/db/types";
-import { ethicsHints, postExtensions, slugify } from "@/lib/editor";
-import { savePostAction, type PostState } from "../../actions";
-import { input, okBtn, plainBtn, smallBtn } from "../../ui";
+import { ethicsHints, linkHref, postExtensions, slugify } from "@/lib/editor";
+import { linkCardAction, savePostAction, type PostState } from "../../actions";
+import { input, okBtn, plainBtn } from "../../ui";
 
 export function PostEditor({ post }: { post: Post | null }) {
   const [state, action, pending] = useActionState<PostState, FormData>(savePostAction, {});
@@ -21,20 +21,28 @@ export function PostEditor({ post }: { post: Post | null }) {
     extensions: postExtensions,
     content: post?.body_json && Object.keys(post.body_json).length ? post.body_json : "",
     immediatelyRender: false,
-    editorProps: { attributes: { class: "prose-admin min-h-80 px-4 py-3 focus:outline-none", "aria-label": "Treść wpisu", "aria-multiline": "true", role: "textbox" } },
+    editorProps: {
+      attributes: { class: "prose-admin min-h-80 px-4 py-3 focus:outline-none", "aria-label": "Treść wpisu", "aria-multiline": "true", role: "textbox" },
+      // A click on a card selects it instead of leaving the editor.
+      handleDOMEvents: { click: (_, e) => { if ((e.target as Element).closest(".link-card")) e.preventDefault(); } },
+    },
     onUpdate: ({ editor }) => {
       setBody(JSON.stringify(editor.getJSON()));
       setPlain(editor.getText());
     },
+    onFocus: () => setLinkOpen(false),
   });
   const active = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
       h2: e?.isActive("heading", { level: 2 }), h3: e?.isActive("heading", { level: 3 }), bold: e?.isActive("bold"), italic: e?.isActive("italic"),
-      bullet: e?.isActive("bulletList"), ordered: e?.isActive("orderedList"), quote: e?.isActive("blockquote"), link: e?.isActive("link"),
+      bullet: e?.isActive("bulletList"), ordered: e?.isActive("orderedList"), quote: e?.isActive("blockquote"), link: e?.isActive("link"), card: e?.isActive("linkCard"),
     }),
   });
   const [linkUrl, setLinkUrl] = useState("");
+  const [linkText, setLinkText] = useState("");
+  const [linkError, setLinkError] = useState("");
+  const [cardPending, startCard] = useTransition();
   const [linkOpen, setLinkOpen] = useState(false);
   const [slugOpen, setSlugOpen] = useState(false);
   const [excerptLen, setExcerptLen] = useState(post?.excerpt?.length ?? 0);
@@ -47,6 +55,47 @@ export function PostEditor({ post }: { post: Post | null }) {
   );
   const sep = <span aria-hidden className="mx-1 h-6 w-px bg-rule" />;
   const chain = () => editor!.chain().focus();
+  const selectedText = () => {
+    const { from, to } = editor!.state.selection;
+    return editor!.state.doc.textBetween(from, to, " ");
+  };
+  const openLink = () => {
+    // On an existing link, take the whole link so both fields can be corrected.
+    if (editor!.isActive("link")) editor!.commands.extendMarkRange("link");
+    setLinkUrl(editor!.getAttributes("link").href ?? "");
+    setLinkText(selectedText());
+    setLinkError("");
+    setLinkOpen(true);
+  };
+  const saveLink = () => {
+    const href = linkHref(linkUrl);
+    if (!href) return setLinkError("Sprawdź adres linku, np. https://www.gov.pl");
+    const text = linkText.trim() || linkUrl.trim();
+    // Unchanged words keep their formatting; otherwise the new text replaces the selection.
+    const linked = text === selectedText().trim()
+      ? chain().setLink({ href }).setTextSelection(editor!.state.selection.to)
+      : chain().insertContent({ type: "text", text, marks: [{ type: "link", attrs: { href } }] });
+    linked.unsetMark("link").run(); // text typed next is not part of the link
+    setLinkOpen(false);
+  };
+  const addCard = () =>
+    startCard(async () => {
+      setLinkError("");
+      const result = await linkCardAction(linkUrl, linkText).catch(() => ({ error: "Nie udało się dodać karty. Spróbuj ponownie." }));
+      if ("error" in result) return setLinkError(result.error);
+      // The card goes under the current paragraph, or in its place when it is empty.
+      const { $to, to } = editor!.state.selection;
+      const empty = $to.depth === 1 && $to.parent.content.size === 0;
+      const at = $to.depth === 0 ? to : empty ? { from: $to.before(1), to: $to.after(1) } : $to.after(1);
+      chain().insertContentAt(at, { type: "linkCard", attrs: result.card }).run();
+      editor!.commands.focus(editor!.state.selection.to + 1); // typing continues below the card
+      setLinkOpen(false);
+    });
+  const linkKeys = (e: KeyboardEvent) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault(); // Enter would submit the whole post
+    saveLink();
+  };
   const hint = "text-sm text-text-3";
   const field = "flex flex-col gap-1.5";
   const kinds = [
@@ -169,27 +218,26 @@ export function PostEditor({ post }: { post: Post | null }) {
                 {tool("Numeracja", active?.ordered, () => chain().toggleOrderedList().run())}
                 {tool("Cytat", active?.quote, () => chain().toggleBlockquote().run())}
                 {sep}
-                {active?.link
-                  ? tool("Usuń link", true, () => chain().unsetLink().run())
-                  : tool("Link", linkOpen, () => setLinkOpen(!linkOpen))}
+                {tool(active?.link ? "Zmień link" : "Link", linkOpen || active?.link, () => (linkOpen ? setLinkOpen(false) : openLink()))}
+                {active?.link && tool("Usuń link", false, () => chain().unsetLink().run())}
+                {active?.card && tool("Usuń kartę", false, () => chain().deleteSelection().run())}
               </>
             )}
           </div>
-          {linkOpen && !active?.link && (
-            <div className="flex flex-wrap items-center gap-2 border border-b-0 border-border bg-tint-2 px-3 py-2">
-              <input aria-label="Adres linku" placeholder="https://" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} className={`${input} h-9 w-72`} />
-              <button
-                type="button"
-                className={`${smallBtn} min-h-9 bg-green text-white`}
-                onClick={() => {
-                  if (linkUrl) chain().extendMarkRange("link").setLink({ href: linkUrl }).run();
-                  setLinkUrl("");
-                  setLinkOpen(false);
-                }}
-              >
-                Wstaw link
-              </button>
-              <span className={hint}>Najpierw zaznacz w tekście słowa, które mają być linkiem.</span>
+          {linkOpen && (
+            <div className="flex flex-wrap items-end gap-3 border border-b-0 border-border bg-tint-2 px-3 py-3">
+              <label className={`${field} w-full text-sm sm:w-72`}>
+                Adres linku
+                <input autoFocus inputMode="url" placeholder="https://" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} onKeyDown={linkKeys} className={input} />
+              </label>
+              <label className={`${field} w-full text-sm sm:w-72`}>
+                Wyświetlany tekst
+                <input placeholder="np. Zobacz ustawę" value={linkText} onChange={(e) => setLinkText(e.target.value)} onKeyDown={linkKeys} className={input} />
+              </label>
+              <button type="button" className={okBtn} onClick={saveLink}>{active?.link ? "Zapisz link" : "Wstaw link"}</button>
+              <button type="button" className={plainBtn} disabled={cardPending} onClick={addCard}>{cardPending ? "Pobieranie…" : "Wstaw kartę ze zdjęciem"}</button>
+              <p className={`${hint} w-full`}>Karta pokazuje zdjęcie, nazwę i tytuł strony, jak na Facebooku. Wyświetlany tekst możesz zostawić pusty.</p>
+              {linkError && <p role="alert" className="w-full text-sm text-error">{linkError}</p>}
             </div>
           )}
           <div className="rounded-b-sm border border-border bg-white">

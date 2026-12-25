@@ -6,7 +6,8 @@ import { requireAdmin } from "@/lib/auth";
 import { sendClientSms, sendConfirmedEmail, sendDeclinedEmail, slotsFor } from "@/lib/booking";
 import { db } from "@/lib/db";
 import type { BookingStatus, PostStatus } from "@/lib/db/types";
-import { slugify } from "@/lib/editor";
+import { linkHref, slugify } from "@/lib/editor";
+import { fetchLinkPreview, siteName } from "@/lib/link-preview";
 import { polishHolidays, warsawDate, warsawToUtc } from "@/lib/slots";
 
 // Every action checks the admin session first: Server Actions are reachable by direct POST.
@@ -227,6 +228,25 @@ export async function deletePersonData(form: FormData) {
 }
 
 // Posts
+
+export type LinkCardState = { error: string } | { card: { href: string; site: string; title: string; image: string | null } };
+
+/** Reads the linked page and keeps a copy of its picture. A title typed by the author wins over the page's own. */
+export async function linkCardAction(typedUrl: string, typedTitle: string): Promise<LinkCardState> {
+  await requireAdmin();
+  const href = linkHref(String(typedUrl));
+  if (!href || !/^https?:/i.test(href)) return { error: "Sprawdź adres linku, np. https://www.gov.pl" };
+  const own = String(typedTitle).trim();
+  try {
+    const { site, title, image } = await fetchLinkPreview(href);
+    if (!own && !title) return { error: "Ta strona nie podaje tytułu. Wpisz go w polu „Wyświetlany tekst” i spróbuj ponownie." };
+    return { card: { href, site, title: own || title, image: image && (await db().uploadImage(image)) } };
+  } catch (e) {
+    console.error("Link preview:", e);
+    if (own) return { card: { href, site: siteName(href), title: own, image: null } };
+    return { error: "Nie udało się pobrać podglądu tej strony. Wpisz tytuł w polu „Wyświetlany tekst”, a karta powstanie bez zdjęcia." };
+  }
+}
 
 export type PostState = { error?: string; hints?: string[]; saved?: string };
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { areas } from "@/content/areas";
 import type { Post } from "@/lib/db/types";
+import { linkCardImage } from "@/lib/editor";
 import { formatDateLong } from "@/lib/format";
 
 /** "Co nowego w naszej kancelarii?" with a thin gold rule; the small "Aktualności" line only where no page title says it. */
@@ -26,16 +27,18 @@ const CalendarIcon = () => (
   </svg>
 );
 
-/** Posts as cards: photo (when there is one), type tag, title, date, short description. */
+/** Posts as cards: photo (its own, or else the one from a linked page), type tag, title, date, short description. */
 export function NewsCards({ posts }: { posts: Post[] }) {
   return (
     <div className="grid gap-x-16 gap-y-14 lg:grid-cols-2">
-      {posts.map((p) => (
-        <article key={p.id} className={p.image_url ? "grid gap-6 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : ""}>
-          {p.image_url && (
+      {posts.map((p) => {
+        const image = p.image_url ?? linkCardImage(p.body_json);
+        return (
+        <article key={p.id} className={image ? "grid gap-6 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : ""}>
+          {image && (
             <Link href={`/aktualnosci/${p.slug}`} tabIndex={-1} aria-hidden>
               {/* eslint-disable-next-line @next/next/no-img-element -- photos come from Supabase Storage */}
-              <img src={p.image_url} alt="" loading="lazy" className="aspect-[4/5] w-full rounded-lg object-cover max-sm:aspect-[16/10]" />
+              <img src={image} alt="" loading="lazy" className={`w-full rounded-lg object-cover ${p.image_url ? "aspect-[4/5] max-sm:aspect-[16/10]" : "aspect-[16/10]"}`} />
             </Link>
           )}
           <div>
@@ -52,7 +55,8 @@ export function NewsCards({ posts }: { posts: Post[] }) {
             {p.excerpt && <p className="mt-5 text-lg leading-relaxed text-text-2">{p.excerpt}</p>}
           </div>
         </article>
-      ))}
+        );
+      })}
     </div>
   );
 }

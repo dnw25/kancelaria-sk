@@ -31,7 +31,7 @@ describe("format", () => {
   });
 });
 
-import { ethicsHints, slugify } from "@/lib/editor";
+import { ethicsHints, linkHref, slugify } from "@/lib/editor";
 
 describe("editor helpers", () => {
   it("makes Polish slugs", () => {
@@ -41,5 +41,12 @@ describe("editor helpers", () => {
   it("flags risky words", () => {
     expect(ethicsHints("Gwarantujemy 100% skuteczności")).toEqual(["gwarant", "100%", "skuteczn"]);
     expect(ethicsHints("Alimenty na dziecko")).toEqual([]);
+  });
+  it("completes link addresses and refuses what is not one", () => {
+    expect(linkHref(" www.gov.pl/sprawy ")).toBe("https://www.gov.pl/sprawy");
+    expect(linkHref("http://isap.sejm.gov.pl")).toBe("http://isap.sejm.gov.pl");
+    expect(linkHref("/kontakt")).toBe("/kontakt");
+    expect(linkHref("biuro@example.com")).toBe("mailto:biuro@example.com");
+    for (const bad of ["", "zobacz tutaj", "ustawa", "javascript:alert(1)"]) expect(linkHref(bad)).toBeNull();
   });
 });
