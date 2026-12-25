@@ -1,10 +1,11 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { hashToken, newToken, sendAdwokatSms, sendRequestEmails, slotsFor } from "@/lib/booking";
+import { hashToken, newToken, sendAdwokatSms, sendRequestEmails, slotsFor, tooManyOpen } from "@/lib/booking";
+import { clientIp } from "@/lib/client-ip";
 import { db } from "@/lib/db";
+import { passedTurnstile } from "@/lib/turnstile";
 import { areas } from "@/content/areas";
 
 export type SubmitState = { error?: string; taken?: boolean; fieldErrors?: Record<string, string> };
@@ -21,11 +22,11 @@ const schema = z.object({
   privacy: z.literal("on", "Potwierdź, że znasz Politykę prywatności."),
 });
 
-// Simple per-instance limit: 5 requests per IP per 10 minutes.
+// Simple per-instance limit: 5 requests per IP per hour.
 const hits = new Map<string, number[]>();
 function limited(ip: string): boolean {
   const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 10 * 60_000);
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60 * 60_000);
   recent.push(now);
   hits.set(ip, recent);
   return recent.length > 5;
@@ -38,8 +39,8 @@ export async function submitBooking(_: SubmitState, form: FormData): Promise<Sub
   // Honeypot: bots fill the hidden field. Pretend it worked.
   if (data.website) done(String(data.termin), String(data.rodzaj));
 
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-  if (limited(ip)) return { error: "Zbyt wiele prób. Spróbuj ponownie za kilka minut lub zadzwoń do kancelarii." };
+  const ip = await clientIp();
+  if (limited(ip)) return { error: "Zbyt wiele prób. Spróbuj ponownie za godzinę lub zadzwoń do kancelarii." };
 
   const parsed = schema.safeParse(data);
   if (!parsed.success) {
@@ -48,6 +49,10 @@ export async function submitBooking(_: SubmitState, form: FormData): Promise<Sub
     return { error: "Popraw zaznaczone pola.", fieldErrors };
   }
   const f = parsed.data;
+  if (!(await passedTurnstile(String(data.captcha ?? ""), ip))) return { error: "Nie udało się potwierdzić, że formularz wysyła człowiek. Spróbuj ponownie lub zadzwoń do kancelarii." };
+  if (tooManyOpen(await db().listBookings({ statuses: ["pending"] }), f.email, f.phone)) {
+    return { error: "Masz już 3 prośby czekające na potwierdzenie. Poczekaj na odpowiedź lub zadzwoń do kancelarii." };
+  }
   const type = (await db().consultationTypes()).find((t) => t.slug === f.rodzaj);
   if (!type) return { error: "Wybierz rodzaj konsultacji." };
 

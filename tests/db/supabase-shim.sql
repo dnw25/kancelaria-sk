@@ -9,6 +9,7 @@ create or replace function auth.jwt() returns jsonb language sql stable as
   $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
 create or replace function auth.uid() returns uuid language sql stable as
   $$ select nullif(auth.jwt() ->> 'sub', '')::uuid $$;
+create table if not exists auth.sessions (id uuid primary key, user_id uuid not null, created_at timestamptz not null default now());
 grant usage on schema auth, public to anon, authenticated, service_role;
 grant execute on all functions in schema auth to anon, authenticated, service_role;
 -- No default table privileges: like new Supabase projects, the migrations must grant access themselves.

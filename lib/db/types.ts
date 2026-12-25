@@ -52,6 +52,14 @@ export interface Store {
   bookingByTokenHash(hash: string): Promise<Booking | null>;
   setBookingStatus(id: string, status: BookingStatus): Promise<void>;
 
+  // Login limits
+  /** Counts a login attempt before it is checked. False when the key already has `max` failures (locked for 30 minutes). */
+  loginAttempt(key: string, max: number): Promise<boolean>;
+  /** The attempt was right: takes its count back. */
+  loginAttemptOk(key: string): Promise<void>;
+  /** A complete login: forgets earlier failures. */
+  clearLoginAttempts(key: string): Promise<void>;
+
   // Admin
   listBookings(q: { statuses?: BookingStatus[]; from?: Date; to?: Date }): Promise<Booking[]>;
   bookingById(id: string): Promise<Booking | null>;

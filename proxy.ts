@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { sessionCookie } from "@/lib/supabase/cookies";
 
 // Admin pages: keeps the Supabase session cookies fresh (see @supabase/ssr) and sends visitors without
 // a session to the login page before anything renders, so the panel never flashes. Each page still
@@ -18,7 +19,7 @@ export async function proxy(request: NextRequest) {
       setAll: (toSet) => {
         toSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
-        toSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        toSet.forEach(({ name, value, options }) => response.cookies.set(name, value, sessionCookie(options)));
       },
     },
   });
