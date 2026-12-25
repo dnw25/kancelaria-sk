@@ -109,7 +109,8 @@ async function newPost(page: Page, title: string, intent: "Opublikuj" | "Zapisz 
   await page.keyboard.type("Pierwszy akapit wpisu.");
   if (opts.scheduleAt) await page.getByLabel("Data i godzina publikacji").fill(opts.scheduleAt);
   await page.getByRole("button", { name: intent }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Edycja wpisu" })).toBeVisible();
+  // Drafts stay in the editor; published and scheduled posts return to the list.
+  await expect(page.getByRole("heading", { level: 1, name: intent === "Zapisz szkic" ? "Edycja wpisu" : "Wpisy" })).toBeVisible();
 }
 
 test("published, draft and scheduled posts show or hide correctly", async ({ page }) => {
@@ -136,6 +137,16 @@ test("published, draft and scheduled posts show or hide correctly", async ({ pag
 
   await page.goto("/aktualnosci/szkic-niewidoczny");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nie znaleziono strony");
+});
+
+test("publishing an existing draft returns to the list", async ({ page }) => {
+  await login(page);
+  await newPost(page, "Szkic do publikacji", "Zapisz szkic");
+  await page.getByRole("button", { name: "Zapisz szkic" }).click();
+  await expect(page.getByText("Zapisano szkic.")).toBeVisible();
+  await page.getByRole("button", { name: "Opublikuj" }).click();
+  await expect(page).toHaveURL(/\/admin\/wpisy$/);
+  await expect(page.getByRole("link", { name: "Szkic do publikacji" })).toContainText("Opublikowany");
 });
 
 test("contact details edited in the panel show on the site", async ({ page }) => {
@@ -175,7 +186,7 @@ test("a post photo shows on the news list", async ({ page }) => {
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
   await page.getByLabel("Zdjęcie (opcjonalnie)").setInputFiles({ name: "zdjecie.png", mimeType: "image/png", buffer: png });
   await page.getByRole("button", { name: "Opublikuj" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Edycja wpisu" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Wpisy" })).toBeVisible();
   await page.goto("/aktualnosci");
   const card = page.locator("article").filter({ hasText: "Wpis ze zdjęciem" });
   await expect(card.locator("img")).toHaveAttribute("src", /^data:image\/png/);
@@ -221,7 +232,7 @@ test("a link with its own display text can be added, changed and published", asy
   await page.getByRole("button", { name: "Zapisz link" }).click();
 
   await page.getByRole("button", { name: "Opublikuj" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Edycja wpisu" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Wpisy" })).toBeVisible();
   await page.goto("/aktualnosci/wpis-z-linkiem");
   const post = page.locator(".prose-post");
   await expect(post).toHaveText("Szczegóły: portal gov.pl oraz ustawa");
@@ -270,7 +281,8 @@ test("a link can be shown as a card with the page's picture and title", async ({
     await expect(body).toContainText(/ZUS\s*Zapraszamy do kontaktu\./);
 
     await page.getByRole("button", { name: "Opublikuj" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Edycja wpisu" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Wpisy" })).toBeVisible();
+    await page.getByRole("link", { name: "Wpis z kartą" }).click();
     await expect(card.locator("img")).toBeVisible();
     await page.goto("/aktualnosci/wpis-z-karta");
     const shown = page.locator(".prose-post .link-card");
